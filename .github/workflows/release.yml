@@ -31,7 +31,7 @@ jobs:
 
   staging:
     needs: images
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'   # set repo variable DEPLOY_ENABLED=true once a host + secrets exist
     runs-on: ubuntu-latest
     environment: { name: staging, url: '${{ vars.STAGING_URL }}' }
     steps:
@@ -53,7 +53,7 @@ jobs:
 
   production:
     needs: images
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: { name: production, url: '${{ vars.PRODUCTION_URL }}' }   # configure required reviewers on this environment => manual approval
     steps:

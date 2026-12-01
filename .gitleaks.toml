@@ -1,0 +1,7 @@
+title = "InsureCore gitleaks config"
+[extend]
+useDefault = true
+[allowlist]
+description = "Synthetic demo/test values and generated evidence (no real secrets exist in this project)"
+paths = ['''evidence/''', '''reports/''', '''videos/''', '''docs/''', '''package-lock\.json''', '''\.env\.example''']
+regexes = ['''Demo#Pass2026''', '''Temp#Pass12345''', '''insurecore_dev''', '''dev-only-[a-z-]+''', '''test-(secret|webhook)[a-z-]*''', '''CHANGE_ME[A-Za-z_0-9]*''']
