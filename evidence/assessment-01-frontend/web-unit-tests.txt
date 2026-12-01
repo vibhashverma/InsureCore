@@ -1,0 +1,25 @@
+# command: (cd apps/web) npx vitest run --reporter=verbose
+# run at: 2026-12-01T19:16:53.466Z   exit code: 0   duration: 16.6s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/web
+
+ ✓ src/__tests__/ui.test.tsx > formatting > formats money from decimal strings without floating point
+ ✓ src/__tests__/ui.test.tsx > formatting > title-cases enum values
+ ✓ src/__tests__/ui.test.tsx > schema validation (client-side; server re-validates) > login: rejects bad email and empty password with messages
+ ✓ src/__tests__/ui.test.tsx > schema validation (client-side; server re-validates) > money and dates
+ ✓ src/__tests__/ui.test.tsx > schema validation (client-side; server re-validates) > claim form requires uuid policy and a described loss
+ ✓ src/__tests__/ui.test.tsx > schema validation (client-side; server re-validates) > quote form: prior claims must be a whole non-negative number
+ ✓ src/__tests__/ui.test.tsx > accessible components > Field wires label, aria-invalid and an alert message
+ ✓ src/__tests__/ui.test.tsx > accessible components > Button shows a busy state and is not clickable while loading
+ ✓ src/__tests__/ui.test.tsx > accessible components > ErrorBanner shows API message, details and request id but never a stack
+ ✓ src/__tests__/ui.test.tsx > accessible components > Badge uses distinct tones for success / failure / pending
+ ✓ src/__tests__/ui.test.tsx > accessible components > Pager is keyboard operable and hides when everything fits
+ ✓ src/__tests__/ui.test.tsx > accessible components > controlled input works with keyboard typing
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  00:46:41
+   Duration  12.20s (transform 394ms, setup 868ms, collect 2.38s, tests 436ms, environment 4.20s, prepare 330ms)
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.

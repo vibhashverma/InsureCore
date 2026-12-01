@@ -1,0 +1,32 @@
+# command: (cd apps/premium-service) c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe -m pytest -v -k "age or start or referral or expiry or min_premium or rules"
+# run at: 2026-12-01T19:16:33.278Z   exit code: 0   duration: 2.7s
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: c:\Users\hp\Desktop\InsureCore\apps\premium-service
+plugins: anyio-4.16.0, platformdirs-4.14.9
+collecting ... collected 23 items / 9 deselected / 14 selected
+
+tests/test_engine.py::test_age_boundary_on_term_start[2008-06-11-ineligible] PASSED [  7%]
+tests/test_engine.py::test_age_boundary_on_term_start[2008-06-10-eligible] PASSED [ 14%]
+tests/test_engine.py::test_age_boundary_on_term_start[1950-06-10-ineligible] PASSED [ 21%]
+tests/test_engine.py::test_age_boundary_on_term_start[1950-06-11-eligible] PASSED [ 28%]
+tests/test_engine.py::test_start_in_past_and_too_far PASSED              [ 35%]
+tests/test_engine.py::test_referral_rules PASSED                         [ 42%]
+tests/test_engine.py::test_min_premium_applies PASSED                    [ 50%]
+tests/test_engine.py::test_policy_expiry_boundary[2025-12-31-False] PASSED [ 57%]
+tests/test_engine.py::test_policy_expiry_boundary[2026-01-01-True] PASSED [ 64%]
+tests/test_engine.py::test_policy_expiry_boundary[2026-12-31-True] PASSED [ 71%]
+tests/test_engine.py::test_policy_expiry_boundary[2027-01-01-False] PASSED [ 78%]
+tests/test_engine.py::test_health_and_rules PASSED                       [ 85%]
+tests/test_rules_immutable.py::test_published_rule_versions_are_immutable PASSED [ 92%]
+tests/test_rules_immutable.py::test_every_version_is_locked PASSED       [100%]
+
+============================== warnings summary ===============================
+..\..\.venv\Lib\site-packages\fastapi\testclient.py:1
+  c:\Users\hp\Desktop\InsureCore\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 14 passed, 9 deselected, 1 warning in 1.30s =================

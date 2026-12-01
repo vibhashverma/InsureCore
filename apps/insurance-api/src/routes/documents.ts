@@ -54,7 +54,7 @@ route(router, { method: 'post', path: '/documents', tag: 'Evidence', summary: 'U
     const sha = crypto.createHash('sha256').update(data).digest('hex');
 
     const doc = await tx(async (c) => {
-      let owner = u.id; let claim: any = null;
+      let owner: string; let claim: any = null;
       if (b.claimId) {
         const p = claimVisible(u, 'c', 2);
         claim = (await c.query(`SELECT c.* FROM claims c WHERE c.id=$1 AND ${p.sql} FOR UPDATE OF c`, [b.claimId, ...p.params])).rows[0];
@@ -90,13 +90,13 @@ route(router, { method: 'post', path: '/documents', tag: 'Evidence', summary: 'U
   });
 
 route(router, { method: 'get', path: '/documents', tag: 'Evidence', summary: 'List document metadata for a claim or policy you may access', perm: 'document:read',
-  query: z.object({ claimId: z.string().uuid().optional(), policyId: z.string().uuid().optional() }) },
+  // INC-4: exactly one target. Combining claimId+policyId let callers read the OTHER target's documents without authorization.
+  query: z.object({ claimId: z.string().uuid().optional(), policyId: z.string().uuid().optional() }).refine((q) => !!q.claimId !== !!q.policyId, 'Provide exactly one of claimId or policyId') },
   async (req) => {
     const q = req.parsedQuery; const u = req.ctx.user!;
-    if (!q.claimId && !q.policyId) throw unprocessable('TARGET_REQUIRED', 'claimId or policyId required');
     const probe = { claim_id: q.claimId ?? null, policy_id: q.policyId ?? null, owner_id: '' };
     if (!(await canAccessDocument(u, probe))) throw notFound('Resource');
-    const { rows } = await query(`SELECT id, kind, filename, content_type, size_bytes, status, version, created_at FROM documents WHERE (claim_id=$1 OR policy_id=$2) ORDER BY created_at`, [q.claimId ?? null, q.policyId ?? null]);
+    const { rows } = await query(`SELECT id, kind, filename, content_type, size_bytes, status, version, created_at FROM documents WHERE ${q.claimId ? 'claim_id=$1' : 'policy_id=$1'} ORDER BY created_at`, [q.claimId ?? q.policyId]);
     return rows;
   });
 

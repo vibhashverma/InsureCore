@@ -1,0 +1,9 @@
+# command: (cd .) node simulator/incidents/duplicate-settlement.mjs
+# run at: 2026-12-01T19:17:51.933Z   exit code: 0   duration: 4.6s
+
+STEP 1  safeguards removed (simulated legacy schema)
+STEP 2  REPRODUCED: 2 settlements exist for ONE claim -> [ '194ac291', '392fd1c7' ]
+STEP 3  DETECTED: [{"claim_id":"cbc2f513-ea73-4146-9e1a-96d81f07ea36","settlements":2,"total_exposure":"900.00"}]
+STEP 4  REPAIRED: removed 1 unpaid duplicate(s)
+STEP 5  PREVENTED: second insert rejected by database = true; settlements for claim = 1
+RESULT  PASS - incident reproduced, detected, repaired, and prevented

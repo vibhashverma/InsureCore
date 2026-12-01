@@ -118,19 +118,22 @@ route(router, { method: 'post', path: '/settlements/:id/pay', tag: 'Settlement',
   });
 
 // ---------- provider webhook ----------
-const eventSchema = z.object({ id: z.string().min(3).max(100), type: z.enum(['payment.succeeded', 'payment.failed']), data: z.object({ provider_ref: z.string().min(3).max(100), amount: z.string() }) });
+const eventSchema = z.object({ id: z.string().min(3).max(100), type: z.enum(['payment.succeeded', 'payment.failed']), data: z.object({ provider_ref: z.string().min(3).max(100), amount: z.string(), idempotency_key: z.string().max(100).optional() }) });
 
 export async function processPaymentEvent(event: z.infer<typeof eventSchema>, ctx: Ctx, provider = paymentProvider.name) {
   return tx(async (c) => {
     const ins = await c.query(`INSERT INTO webhook_events(provider, event_id, event_type, payload) VALUES ($1,$2,$3,$4) ON CONFLICT (provider, event_id) DO NOTHING RETURNING id`,
       [provider, event.id, event.type, JSON.stringify(event)]);
     if (!ins.rows[0]) return { result: 'duplicate_ignored' };
-    const pre = (await c.query('SELECT settlement_id FROM payment_attempts WHERE provider_ref=$1', [event.data.provider_ref])).rows[0];
+    // INC-5: match by provider_ref, or by OUR idempotency key when the creation ack was lost (attempt has no provider_ref yet)
+    const idemKey = event.data.idempotency_key ?? null;
+    const pre = (await c.query('SELECT settlement_id FROM payment_attempts WHERE provider_ref=$1 OR ($2::text IS NOT NULL AND idempotency_key=$2)', [event.data.provider_ref, idemKey])).rows[0];
     if (!pre) { await c.query('UPDATE webhook_events SET processed_at=now() WHERE id=$1', [ins.rows[0].id]); log.warn('webhook for unknown provider_ref', { ref: event.data.provider_ref }); return { result: 'unknown_reference' }; }
     // lock order: settlement -> claim -> attempt (same as /pay) so the two paths cannot deadlock
     const s = (await c.query('SELECT * FROM settlements WHERE id=$1 FOR UPDATE', [pre.settlement_id])).rows[0];
     const claim = (await c.query('SELECT * FROM claims WHERE id=$1 FOR UPDATE', [s.claim_id])).rows[0];
-    const a = (await c.query('SELECT * FROM payment_attempts WHERE provider_ref=$1 FOR UPDATE', [event.data.provider_ref])).rows[0];
+    let a = (await c.query('SELECT * FROM payment_attempts WHERE settlement_id=$1 AND (provider_ref=$2 OR ($3::text IS NOT NULL AND idempotency_key=$3)) FOR UPDATE', [s.id, event.data.provider_ref, idemKey])).rows[0];
+    if (!a.provider_ref) a = (await c.query('UPDATE payment_attempts SET provider_ref=$2, updated_at=now() WHERE id=$1 RETURNING *', [a.id, event.data.provider_ref])).rows[0]; // adopt the provider reference
     let result = 'applied';
     if (event.type === 'payment.succeeded') {
       if (a.status === 'succeeded') result = 'already_applied';
@@ -188,10 +191,13 @@ route(router, { method: 'post', path: '/settlements/:id/sync-provider', tag: 'Se
     const s = await loadSettlement(req, req.params.id);
     const a = (await query(`SELECT * FROM payment_attempts WHERE settlement_id=$1 AND status IN ('initiated','pending') ORDER BY attempt_no DESC LIMIT 1`, [s.id])).rows[0];
     if (!a) return { synced: false, reason: 'no in-flight attempt' };
-    if (!a.provider_ref) return { synced: false, reason: 'provider never acknowledged; retry /pay with the same Idempotency-Key' };
-    const remote = await paymentProvider.getPayment(a.provider_ref);
+    // an un-acked attempt has no provider_ref: ask the provider by OUR idempotency key (read-only, safe)
+    const byKey = a.provider_ref ? null : await paymentProvider.getByIdempotencyKey(a.idempotency_key);
+    const ref = a.provider_ref ?? byKey?.ref;
+    if (!ref) return { synced: false, reason: 'provider has no record; retry /pay with the same Idempotency-Key' };
+    const remote = await paymentProvider.getPayment(ref);
     if (!remote || remote.status === 'pending') return { synced: false, providerStatus: remote?.status ?? 'unknown' };
-    const out = await processPaymentEvent({ id: `sync-${a.provider_ref}-${remote.status}`, type: remote.status === 'succeeded' ? 'payment.succeeded' : 'payment.failed', data: { provider_ref: a.provider_ref, amount: remote.amount } }, req.ctx, 'sandbox-pay-sync');
+    const out = await processPaymentEvent({ id: `sync-${ref}-${remote.status}`, type: remote.status === 'succeeded' ? 'payment.succeeded' : 'payment.failed', data: { provider_ref: ref, amount: remote.amount, idempotency_key: a.idempotency_key } }, req.ctx, 'sandbox-pay-sync');
     return { synced: true, ...out };
   });
 
@@ -205,7 +211,8 @@ route(router, { method: 'post', path: '/sandbox/payments/:ref/deliver', tag: 'Sa
     const remote = await paymentProvider.getPayment(req.params.ref);
     if (!remote) throw notFound('Provider payment');
     await paymentProvider.setStatus(req.params.ref, req.parsedBody.outcome);
-    const body = JSON.stringify({ id: `evt_${req.params.ref}_${req.parsedBody.outcome}`, type: `payment.${req.parsedBody.outcome}`, data: { provider_ref: req.params.ref, amount: remote.amount } });
+    const idem = (await query('SELECT idempotency_key FROM sandbox_payments WHERE ref=$1', [req.params.ref])).rows[0]?.idempotency_key;
+    const body = JSON.stringify({ id: `evt_${req.params.ref}_${req.parsedBody.outcome}`, type: `payment.${req.parsedBody.outcome}`, data: { provider_ref: req.params.ref, amount: remote.amount, idempotency_key: idem } });
     const results = [];
     for (let i = 0; i < (req.parsedBody.duplicate ? 2 : 1); i++) {
       if (!verifyWebhook(body, signWebhook(body))) throw new Error('self-test failed');

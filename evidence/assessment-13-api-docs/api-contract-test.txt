@@ -1,0 +1,15 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/integrations.test.ts -t "API contract"
+# run at: 2026-12-01T19:15:11.088Z   exit code: 0   duration: 9.6s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/integrations.test.ts > API contract > every registered route is documented in the generated OpenAPI spec
+ ✓ test/integrations.test.ts > API contract > errors have the consistent shape and unknown routes 404 without internals
+ ✓ test/integrations.test.ts > API contract > public catalog and anonymous quote preview work without auth
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 8 skipped (11)
+   Start at  00:45:05
+   Duration  5.80s (transform 584ms, setup 0ms, collect 1.76s, tests 1.19s, environment 0ms, prepare 200ms)
+

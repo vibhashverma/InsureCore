@@ -1,0 +1,83 @@
+name: Release
+# main  -> build + push images -> deploy to STAGING (automatic)
+# v*.*.* tag -> deploy to PRODUCTION, gated by the `production` environment's required reviewers (approval-controlled release)
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+permissions: { contents: read, packages: write }
+
+env: { REGISTRY: ghcr.io, OWNER: '${{ github.repository_owner }}' }
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    outputs: { tag: '${{ steps.meta.outputs.tag }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=${GITHUB_REF_NAME//\//-}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: docker/setup-buildx-action@v3
+      - name: Build & push all images
+        run: |
+          T=${{ steps.meta.outputs.tag }}; R=$REGISTRY/$OWNER/insurecore
+          docker build -f docker/node.Dockerfile --build-arg APP=insurance-api -t $R-api:$T . && docker push $R-api:$T
+          docker build -f docker/node.Dockerfile --build-arg APP=workers -t $R-workers:$T . && docker push $R-workers:$T
+          docker build -f docker/python.Dockerfile --build-arg APP=premium-service --build-arg PORT=8711 -t $R-premium:$T . && docker push $R-premium:$T
+          docker build -f docker/python.Dockerfile --build-arg APP=claims-analytics --build-arg PORT=8712 -t $R-analytics:$T . && docker push $R-analytics:$T
+          docker build -f docker/web.Dockerfile -t $R-web:$T . && docker push $R-web:$T
+
+  staging:
+    needs: images
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: { name: staging, url: '${{ vars.STAGING_URL }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy over SSH (compose pull + up)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/insurecore && git fetch --all && git checkout ${{ github.sha }}
+            IMAGE_TAG=${{ needs.images.outputs.tag }} docker compose --profile prod pull
+            IMAGE_TAG=${{ needs.images.outputs.tag }} docker compose --profile prod up -d --remove-orphans
+      - name: Smoke test
+        run: |
+          curl -fsS ${{ vars.STAGING_URL }}/login -o /dev/null
+          curl -fsS ${{ vars.STAGING_URL }}/api/v1/products | grep -q AUTO-STD
+
+  production:
+    needs: images
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: { name: production, url: '${{ vars.PRODUCTION_URL }}' }   # configure required reviewers on this environment => manual approval
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pre-deploy backup (encrypted)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: cd /opt/insurecore && BACKUP_KEY="$(cat /etc/insurecore/backup.key)" node scripts/backup-restore.mjs backup "/var/backups/insurecore/pre-${{ github.ref_name }}.enc"
+      - name: Deploy
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/insurecore && git fetch --tags && git checkout ${{ github.ref_name }}
+            IMAGE_TAG=${{ needs.images.outputs.tag }} docker compose --profile prod pull
+            IMAGE_TAG=${{ needs.images.outputs.tag }} docker compose --profile prod up -d --remove-orphans
+      - name: Post-deploy verification
+        run: |
+          curl -fsS ${{ vars.PRODUCTION_URL }}/login -o /dev/null
+          curl -fsS ${{ vars.PRODUCTION_URL }}/api/v1/products | grep -q AUTO-STD
+      - uses: softprops/action-gh-release@v2
+        with: { generate_release_notes: true }

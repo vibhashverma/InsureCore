@@ -1,0 +1,148 @@
+<!doctype html><meta charset=utf-8><title>Evidence viewer</title><style>
+body{margin:0;background:#0b1220;color:#d6e2ff;font:15px/1.45 Consolas,monospace}h2{position:sticky;top:0;margin:0;padding:12px 24px;background:#1e293b;color:#fff;font:600 20px system-ui}
+pre{margin:0;padding:16px 24px 120px;white-space:pre-wrap}section{min-height:100vh;border-bottom:3px solid #334155}.ok{color:#86efac}.bad{color:#fca5a5}</style>
+<section id="capstone-tests"><h2>Capstone: duplicate approval / payment tests (real vitest output)</h2><pre># command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/capstone.test.ts
+# run at: 2026-12-01T19:15:01.533Z   exit code: 0   duration: 16.4s
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double approval > two concurrent approval requests (different keys) -> exactly one approval, one settlement, one Approved event 1053ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double approval > concurrent approve vs reject -> one wins, the other gets 409 CLAIM_ALREADY_DECIDED; state is consistent 324ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double approval > repeating an approval later is a no-op replay; flipping it afterwards is refused 314ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double approval > database invariant: a second settlement row for the same claim is impossible
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > duplicate payout request with the SAME Idempotency-Key (sequential + concurrent) -> one attempt, one provider payment 561ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > concurrent payout requests with DIFFERENT keys -> one in flight, others 409 PAYMENT_IN_PROGRESS 330ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > database invariant: two active payment attempts for one settlement are impossible
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > retry after provider TIMEOUT with the same key is safe: outcome unknown -> no second payment, claim not closed 1859ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > process restart mid-payment: intent is durable; a fresh request with the same key resumes, and a lost webhook is recoverable via sync-provider 991ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > duplicate payment callback (same event twice, and a re-keyed redelivery) -> paid exactly once 302ms
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > failed settlement: a declined payment does NOT close the claim; a retry with a new key succeeds; the old key is not reusable
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > provider-reported failure webhook -> Payment Failed; a late "succeeded" for the failed attempt is flagged as an anomaly, never applied silently
+ <span class=ok>✓</span> test/capstone.test.ts > capstone: no double payment > reconciliation refuses when provider state or amount disagrees with our records
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  00:44:48
+   Duration  12.54s (transform 569ms, setup 0ms, collect 1.81s, tests 7.79s, environment 0ms, prepare 221ms)</pre></section>
+<section id="security-tests"><h2>Security: access control &amp; document authorization tests</h2><pre># command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/security.test.ts
+# run at: 2026-12-01T19:13:08.308Z   exit code: 0   duration: 15.0s
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+ <span class=ok>✓</span> test/security.test.ts > document authorization (resource-level) > owner, own agent and ASSIGNED officer can download; everyone else gets 404 and the denial is logged 1600ms
+ <span class=ok>✓</span> test/security.test.ts > document authorization (resource-level) > document URLs are not guessable and storage keys are never exposed
+ <span class=ok>✓</span> test/security.test.ts > document authorization (resource-level) > unsafe uploads are rejected: type, size, magic bytes, encoding; filename is sanitised; others cannot attach to my claim
+ <span class=ok>✓</span> test/security.test.ts > document authorization (resource-level) > documents cannot be added once a claim is decided (CLAIM_LOCKED)
+ <span class=ok>✓</span> test/security.test.ts > document authorization (resource-level) > re-uploading identical content is idempotent; new content for same kind creates version 2
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > cross-user policy and claim access returns 404 for other policyholders
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > agent can act only for assigned customers 329ms
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > underwriter has no access to claims; claims officer none to quotes/underwriting; finance cannot assess or decide
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > sensitive fields: finance and admin never see claim narrative; admin cannot decide claims or read documents 423ms
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > settlement manipulation is blocked: policyholder/agent/officer cannot approve or pay; unapproved cannot be paid; key required 372ms
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > administrator privilege boundary: manages users/products/audit, but cannot touch claims decisions; non-admins cannot manage users
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > audit trail is written for approvals with actor and request id
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > SQL-injection style input is treated as data
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > logs redact secrets and personal data
+ <span class=ok>✓</span> test/security.test.ts > role-based and record-level access > policy is required for claims: an agent cannot raise claims on a policy outside their book
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  00:42:57
+   Duration  10.62s (transform 610ms, setup 0ms, collect 1.93s, tests 5.33s, environment 1ms, prepare 241ms)</pre></section>
+<section id="premium-tests"><h2>Premium &amp; eligibility engine (pytest) with benchmark</h2><pre># command: (cd apps/premium-service) c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe -m pytest -v -s
+# run at: 2026-12-01T19:16:30.585Z   exit code: 0   duration: 4.5s
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: c:\Users\hp\Desktop\InsureCore\apps\premium-service
+plugins: anyio-4.16.0, platformdirs-4.14.9
+collecting ... collected 23 items
+tests/test_benchmark.py::test_correctness_and_perf_benchmark BENCHMARK premium_calc n=20000 total=0.378s per_call=18.9us
+<span class=ok>PASS</span>ED
+tests/test_engine.py::test_known_premium_exact_decimal <span class=ok>PASS</span>ED
+tests/test_engine.py::test_rule_versions_differ_and_are_pinned <span class=ok>PASS</span>ED
+tests/test_engine.py::test_unknown_rule_version_422 <span class=ok>PASS</span>ED
+tests/test_engine.py::test_penny_rounding_is_half_up_decimal <span class=ok>PASS</span>ED
+tests/test_engine.py::test_age_boundary_on_term_start[2008-06-11-ineligible] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_age_boundary_on_term_start[2008-06-10-eligible] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_age_boundary_on_term_start[1950-06-10-ineligible] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_age_boundary_on_term_start[1950-06-11-eligible] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_start_in_past_and_too_far <span class=ok>PASS</span>ED
+tests/test_engine.py::test_referral_rules <span class=ok>PASS</span>ED
+tests/test_engine.py::test_min_premium_applies <span class=ok>PASS</span>ED
+tests/test_engine.py::test_validation_errors <span class=ok>PASS</span>ED
+tests/test_engine.py::test_claim_payable_and_limit_cap <span class=ok>PASS</span>ED
+tests/test_engine.py::test_policy_expiry_boundary[2025-12-31-False] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_policy_expiry_boundary[2026-01-01-True] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_policy_expiry_boundary[2026-12-31-True] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_policy_expiry_boundary[2027-01-01-False] <span class=ok>PASS</span>ED
+tests/test_engine.py::test_exclusion_and_inactive_policy <span class=ok>PASS</span>ED
+tests/test_engine.py::test_health_and_rules <span class=ok>PASS</span>ED
+tests/test_engine.py::test_business_date_is_utc_not_server_local <span class=ok>PASS</span>ED
+tests/test_rules_immutable.py::test_published_rule_versions_are_immutable <span class=ok>PASS</span>ED
+tests/test_rules_immutable.py::test_every_version_is_locked <span class=ok>PASS</span>ED
+============================== warnings summary ===============================
+..\..\.venv\Lib\site-packages\fastapi\testclient.py:1
+  c:\Users\hp\Desktop\InsureCore\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 23 passed, 1 warning in 2.18s ========================</pre></section>
+<section id="before-fix"><h2>Incident reproduction BEFORE the fix (4 failing tests)</h2><pre> RUN  v2.1.9 C:/Users/hp/Desktop/InsureCore/apps/insurance-api
+ ❯ test/incidents.test.ts (8 tests | 4 failed | 4 skipped) 7081ms
+   <span class=bad>×</span> INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused 1020ms
+     → expected 201 to be 422 // Object.is equality
+   <span class=bad>×</span> INC-4 unauthorized document access: listing must authorize EVERY target > claimId + policyId together cannot be used to read another customer's policy document metadata 564ms
+     → expected '{"data":[{"id":"4860f730-e988-4dde-be…' not to contain 'secret-schedule'
+   <span class=bad>×</span> INC-5 failed claim workflow: money moved but the provider ack was lost > a webhook for an attempt that never got a provider_ref is still matched by idempotency key; claim reaches Reconciliation Pending 2444ms
+     → expected 'unknown_reference' to be 'applied' // Object.is equality
+   <span class=bad>×</span> INC-5 failed claim workflow: money moved but the provider ack was lost > sync-provider also recovers an un-acked attempt (no webhook at all) 1998ms
+     → expected { synced: false, …(1) } to match object { synced: true, result: 'applied' }
+(1 matching property omitted from actual)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ <span class=bad>FAIL</span>  test/incidents.test.ts > INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused
+AssertionError: expected 201 to be 422 // Object.is equality
+- Expected
++ Received
+- 422
++ 201
+ ❯ test/incidents.test.ts:20:22
+     18|     await query(`UPDATE documents SET status='rejected' WHERE claim_id…
+     19|     const d = await http().post(`/api/v1/claims/${c.claimId}/decision`…
+     20|     expect(d.status).toBe(422); expect(d.body.error.code).toBe('EVIDEN…</pre></section>
+<section id="after-fix"><h2>Incident regression tests AFTER the fix</h2><pre># command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/incidents.test.ts
+# run at: 2026-12-01T19:15:26.540Z   exit code: 0   duration: 15.5s
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+ <span class=ok>✓</span> test/incidents.test.ts > INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused 994ms
+ <span class=ok>✓</span> test/incidents.test.ts > INC-4 unauthorized document access: listing must authorize EVERY target > claimId + policyId together cannot be used to read another customer's policy document metadata 410ms
+ <span class=ok>✓</span> test/incidents.test.ts > INC-5 failed claim workflow: money moved but the provider ack was lost > a webhook for an attempt that never got a provider_ref is still matched by idempotency key; claim reaches Reconciliation Pending 2250ms
+ <span class=ok>✓</span> test/incidents.test.ts > INC-5 failed claim workflow: money moved but the provider ack was lost > sync-provider also recovers an un-acked attempt (no webhook at all) 1893ms
+ <span class=ok>✓</span> test/incidents.test.ts > INC-2 incorrect premium: stored premiums must be reproducible under the pinned rule version > the premium audit detects a policy whose stored premium no longer matches its pinned rules
+ <span class=ok>✓</span> test/incidents.test.ts > INC-2 incorrect premium: stored premiums must be reproducible under the pinned rule version > wrong rule version applied to a renewal-style repricing yields a different premium that the audit exposes
+ <span class=ok>✓</span> test/incidents.test.ts > INC-6 timezone date skew: one business date (UTC) across browser, API, DB and Python > every DB session runs in UTC and current_date equals the UTC date
+ <span class=ok>✓</span> test/incidents.test.ts > INC-6 timezone date skew: one business date (UTC) across browser, API, DB and Python > a quote that starts on the UTC date is accepted by the real premium service (no START_IN_PAST)
+ <span class=ok>✓</span> test/incidents.test.ts > INC-1 duplicate settlement: constraints are the last line of defence and are verified > schema guard: the settlement/payment uniqueness constraints exist (a migration that drops them fails this test)
+ <span class=ok>✓</span> test/incidents.test.ts > INC-1 duplicate settlement: constraints are the last line of defence and are verified > the duplicate-settlement detector reports nothing on healthy data and finds seeded duplicates
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  00:45:14
+   Duration  11.64s (transform 558ms, setup 0ms, collect 1.81s, tests 6.95s, environment 0ms, prepare 213ms)</pre></section>
+<section id="inc1"><h2>INC-1 duplicate settlement simulation</h2><pre># command: (cd .) node simulator/incidents/duplicate-settlement.mjs
+# run at: 2026-12-01T19:17:51.933Z   exit code: 0   duration: 4.6s
+STEP 1  safeguards removed (simulated legacy schema)
+STEP 2  REPRODUCED: 2 settlements exist for ONE claim -> [ '194ac291', '392fd1c7' ]
+STEP 3  DETECTED: [{"claim_id":"cbc2f513-ea73-4146-9e1a-96d81f07ea36","settlements":2,"total_exposure":"900.00"}]
+STEP 4  REPAIRED: removed 1 unpaid duplicate(s)
+STEP 5  PREVENTED: second insert rejected by database = true; settlements for claim = 1
+RESULT  <span class=ok>PASS</span> - incident reproduced, detected, repaired, and prevented</pre></section>
+<section id="backup"><h2>Encrypted backup &amp; restore drill</h2><pre># command: (cd .) node scripts/backup-restore.mjs drill
+# run at: 2026-12-01T19:17:47.332Z   exit code: 0   duration: 7.1s
+BACKUP   ok  tables=32 rows=1632 bytes=74315 sha256=a330cef2df870f68… (AES-256-GCM, gzip)
+ENCRYPT  ok  plaintext marker not found in backup file
+TAMPER   ok  tampered backup rejected before any restore
+RESTORE  ok  row counts match for 32 tables
+VERIFY   {"claimsWithDuplicateSettlement":0,"paidSettlementsWithoutSuccessfulAttempt":0,"claimsWithoutTimeline":0,"orphanPolicies":0,"auditRows":380,"auditImmutableAfterRestore":true}
+RTO(measured, local, 32 tables) = 6.8s   RESULT <span class=ok>PASS</span></pre></section>
+<section id="health"><h2>Final system status: health checks</h2><pre># command: (cd .) node scripts/health-check.mjs
+# run at: 2026-12-01T19:17:52.643Z   exit code: 0   duration: 0.7s
+<span class=ok>OK </span>  200 web (login page)       http://localhost:3100/login
+<span class=ok>OK </span>  200 api /health            http://localhost:4100/health
+<span class=ok>OK </span>  200 api /ready (db)        http://localhost:4100/ready
+<span class=ok>OK </span>  200 api via web proxy      http://localhost:3100/api/v1/products
+<span class=ok>OK </span>  200 premium /ready         http://localhost:8711/ready
+<span class=ok>OK </span>  200 analytics /ready       http://localhost:8712/ready
+<span class=ok>OK </span>  200 api /metrics           http://localhost:4100/metrics
+2026-12-01T19:17:52.456Z  all healthy</pre></section>

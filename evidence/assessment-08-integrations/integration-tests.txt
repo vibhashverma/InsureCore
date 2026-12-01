@@ -1,0 +1,23 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/integrations.test.ts test/capstone.test.ts -t "webhook|jobs|identity|callback|timeout|restart"
+# run at: 2026-12-01T19:14:05.190Z   exit code: 0   duration: 16.6s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/capstone.test.ts > capstone: no double payment > process restart mid-payment: intent is durable; a fresh request with the same key resumes, and a lost webhook is recoverable via sync-provider 1794ms
+ ✓ test/capstone.test.ts > capstone: no double payment > duplicate payment callback (same event twice, and a re-keyed redelivery) -> paid exactly once
+ ✓ test/capstone.test.ts > capstone: no double payment > provider-reported failure webhook -> Payment Failed; a late "succeeded" for the failed attempt is flagged as an anomaly, never applied silently
+ ✓ test/integrations.test.ts > webhook signature verification > rejects missing, malformed, wrong-secret, tampered and stale signatures
+ ✓ test/integrations.test.ts > webhook signature verification > accepts a valid signature; unknown references are acknowledged but flagged; duplicates ignored
+ ✓ test/integrations.test.ts > webhook signature verification > rejects a validly-signed but malformed event (400) and an amount mismatch (409, nothing applied) 981ms
+ ✓ test/integrations.test.ts > background jobs: retry, dead-letter, recovery > notification delivery retries with backoff, then succeeds (idempotent)
+ ✓ test/integrations.test.ts > background jobs: retry, dead-letter, recovery > a job that keeps failing is dead-lettered (failed) and can be requeued by an administrator
+ ✓ test/integrations.test.ts > background jobs: retry, dead-letter, recovery > enqueue is de-duplicated; stale running jobs are recovered after a crash
+ ✓ test/integrations.test.ts > background jobs: retry, dead-letter, recovery > document processing job verifies stored bytes; expiry sweepers run 325ms
+ ✓ test/integrations.test.ts > identity verification (MOCK provider) > returns deterministic synthetic outcomes, including a failure scenario
+
+ Test Files  2 passed (2)
+      Tests  11 passed | 13 skipped (24)
+   Start at  00:43:52
+   Duration  12.48s (transform 650ms, setup 0ms, collect 3.28s, tests 5.41s, environment 1ms, prepare 412ms)
+

@@ -1,0 +1,10 @@
+# Used by the release workflow: pull prebuilt images instead of building.
+#   IMAGE_TAG=main-abc1234 OWNER=your-gh-user docker compose -f docker-compose.yml -f docker-compose.release.yml --profile prod up -d
+# (written to spec, not executed by the author; see docker-compose.yml header)
+services:
+  migrate:   { image: "ghcr.io/${OWNER}/insurecore-api:${IMAGE_TAG}", build: !reset null }
+  api:       { image: "ghcr.io/${OWNER}/insurecore-api:${IMAGE_TAG}", build: !reset null }
+  worker:    { image: "ghcr.io/${OWNER}/insurecore-workers:${IMAGE_TAG}", build: !reset null }
+  premium:   { image: "ghcr.io/${OWNER}/insurecore-premium:${IMAGE_TAG}", build: !reset null }
+  analytics: { image: "ghcr.io/${OWNER}/insurecore-analytics:${IMAGE_TAG}", build: !reset null }
+  web:       { image: "ghcr.io/${OWNER}/insurecore-web:${IMAGE_TAG}", build: !reset null }

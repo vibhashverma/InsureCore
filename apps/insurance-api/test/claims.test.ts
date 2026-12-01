@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { query } from '../src/db';
-import { COLLISION_DOCS, EMAILS, addDays, approvedClaim, as, http, issuePolicy, key, setup, submittedClaim, today, uniqueLoss, upload, userId } from './helpers';
+import { COLLISION_DOCS, EMAILS, addDays, approvedClaim, as, http, issuePolicy, key, setup, submittedClaim, today, upload, userId } from './helpers';
 
 beforeAll(setup);
 

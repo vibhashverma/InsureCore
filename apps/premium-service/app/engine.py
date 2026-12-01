@@ -1,6 +1,8 @@
 """Pure calculation functions. All money uses Decimal, quantized to cents (ROUND_HALF_UP)."""
+
 from datetime import date
-from decimal import Decimal as D, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP
+from decimal import Decimal as D
 
 CENT = D("0.01")
 
@@ -24,8 +26,9 @@ def term_days(start: date, end: date) -> int:
     return (end - start).days  # half-open [start, end)
 
 
-def evaluate_eligibility(rs, *, age, product_min_age, product_max_age, requires_underwriting,
-                         term_start, term_end, today, prior_claims, risk_class):
+def evaluate_eligibility(
+    rs, *, age, product_min_age, product_max_age, requires_underwriting, term_start, term_end, today, prior_claims, risk_class
+):
     reasons, refer = [], []
     if age < product_min_age or age > product_max_age:
         reasons.append(f"AGE_OUT_OF_RANGE: age {age} outside {product_min_age}-{product_max_age}")
@@ -58,8 +61,16 @@ def calculate_premium(rs, *, base_premium, coverages, age, region, prior_claims,
         disc = gross * disc_pct
         net = gross - disc
         cov_total += net
-        cov_lines.append({"code": c["code"], "limit": q(c["limit"]), "deductible": q(c["deductible"]),
-                          "gross": q(gross), "deductible_discount": q(disc), "net": q(net)})
+        cov_lines.append(
+            {
+                "code": c["code"],
+                "limit": q(c["limit"]),
+                "deductible": q(c["deductible"]),
+                "gross": q(gross),
+                "deductible_discount": q(disc),
+                "net": q(net),
+            }
+        )
     subtotal = base_premium + cov_total
     af = age_factor(rs, age)
     rf = rs.region_factors.get(region.upper(), rs.default_region_factor)
@@ -69,14 +80,19 @@ def calculate_premium(rs, *, base_premium, coverages, age, region, prior_claims,
     annual = subtotal * af * rf * cf
     total = max(rs.min_premium, q(annual * proration))
     return {
-        "currency": "USD", "premium": total, "annual_premium": q(annual), "term_days": days,
+        "currency": "USD",
+        "premium": total,
+        "annual_premium": q(annual),
+        "term_days": days,
         "factors": {"age": af, "region": rf, "claims_loading": cf, "proration": proration.quantize(D("0.000001"))},
-        "base_premium": q(base_premium), "coverage_lines": cov_lines,
+        "base_premium": q(base_premium),
+        "coverage_lines": cov_lines,
     }
 
 
-def calculate_claim(*, limit, deductible, amount_claimed, previously_paid, effective, expiration, loss_date,
-                    cause_code, excluded_causes, policy_status):
+def calculate_claim(
+    *, limit, deductible, amount_claimed, previously_paid, effective, expiration, loss_date, cause_code, excluded_causes, policy_status
+):
     """Half-open coverage window [effective, expiration). Payable = min(claimed - deductible, remaining limit)."""
     reasons = []
     if policy_status != "active":
@@ -92,6 +108,11 @@ def calculate_claim(*, limit, deductible, amount_claimed, previously_paid, effec
         reasons.append("LIMIT_EXHAUSTED")
     after_ded = max(D("0"), amount_claimed - deductible)
     payable = q(min(after_ded, remaining)) if not reasons else D("0.00")
-    return {"eligible": not reasons, "reasons": reasons, "payable": payable,
-            "applied_deductible": q(min(deductible, amount_claimed)), "remaining_limit": q(remaining),
-            "capped_by_limit": after_ded > remaining}
+    return {
+        "eligible": not reasons,
+        "reasons": reasons,
+        "payable": payable,
+        "applied_deductible": q(min(deductible, amount_claimed)),
+        "remaining_limit": q(remaining),
+        "capped_by_limit": after_ded > remaining,
+    }

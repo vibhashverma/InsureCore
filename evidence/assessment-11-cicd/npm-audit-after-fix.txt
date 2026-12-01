@@ -1,0 +1,2 @@
+# npm audit --omit=dev after overriding next's bundled postcss to 8.5.34 (2026-12-02T00:28:45+05:30)
+found 0 vulnerabilities

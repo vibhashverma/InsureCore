@@ -1,0 +1,95 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ❯ test/incidents.test.ts (8 tests | 4 failed | 4 skipped) 7081ms
+   × INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused 1020ms
+     → expected 201 to be 422 // Object.is equality
+   × INC-4 unauthorized document access: listing must authorize EVERY target > claimId + policyId together cannot be used to read another customer's policy document metadata 564ms
+     → expected '{"data":[{"id":"4860f730-e988-4dde-be…' not to contain 'secret-schedule'
+   × INC-5 failed claim workflow: money moved but the provider ack was lost > a webhook for an attempt that never got a provider_ref is still matched by idempotency key; claim reaches Reconciliation Pending 2444ms
+     → expected 'unknown_reference' to be 'applied' // Object.is equality
+   × INC-5 failed claim workflow: money moved but the provider ack was lost > sync-provider also recovers an un-acked attempt (no webhook at all) 1998ms
+     → expected { synced: false, …(1) } to match object { synced: true, result: 'applied' }
+(1 matching property omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/incidents.test.ts > INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused
+AssertionError: expected 201 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 201
+
+ ❯ test/incidents.test.ts:20:22
+     18|     await query(`UPDATE documents SET status='rejected' WHERE claim_id…
+     19|     const d = await http().post(`/api/v1/claims/${c.claimId}/decision`…
+     20|     expect(d.status).toBe(422); expect(d.body.error.code).toBe('EVIDEN…
+       |                      ^
+     21|     expect((await query('SELECT count(*)::int n FROM settlements WHERE…
+     22|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/incidents.test.ts > INC-4 unauthorized document access: listing must authorize EVERY target > claimId + policyId together cannot be used to read another customer's policy document metadata
+AssertionError: expected '{"data":[{"id":"4860f730-e988-4dde-be…' not to contain 'secret-schedule'
+
+Expected: "secret-schedule"
+Received: "{"data":[{"id":"4860f730-e988-4dde-be76-2166a1181376","kind":"policy_schedule","filename":"secret-schedule.pdf","content_type":"application/pdf","size_bytes":15,"status":"uploaded","version":1,"created_at":"2026-12-01T17:30:36.599Z"},{"id":"4111c8f6-fc9d-41c4-a7ba-56b90e244cb2","kind":"police_report","filename":"police_report.pdf","content_type":"application/pdf","size_bytes":35,"status":"uploaded","version":1,"created_at":"2026-12-01T17:30:36.791Z"},{"id":"3e8d908b-abc3-4d7f-8315-5e5a66bab16d","kind":"photos","filename":"photos.pdf","content_type":"application/pdf","size_bytes":35,"status":"uploaded","version":1,"created_at":"2026-12-01T17:30:36.814Z"},{"id":"a5a6c906-8cb2-4f07-9a58-7a9603fd1580","kind":"repair_estimate","filename":"repair_estimate.pdf","content_type":"application/pdf","size_bytes":35,"status":"uploaded","version":1,"created_at":"2026-12-01T17:30:36.834Z"}]}"
+
+ ❯ test/incidents.test.ts:32:40
+     30|     const attacker = await submittedClaim({ holder: EMAILS.holder });
+     31|     const r = await http().get(`/api/v1/documents?claimId=${attacker.c…
+     32|     expect(JSON.stringify(r.body)).not.toContain('secret-schedule');
+       |                                        ^
+     33|     expect(r.status).toBe(400);
+     34|     expect((await http().get(`/api/v1/documents?policyId=${victim.poli…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/incidents.test.ts > INC-5 failed claim workflow: money moved but the provider ack was lost > a webhook for an attempt that never got a provider_ref is still matched by idempotency key; claim reaches Reconciliation Pending
+AssertionError: expected 'unknown_reference' to be 'applied' // Object.is equality
+
+Expected: "applied"
+Received: "unknown_reference"
+
+ ❯ test/incidents.test.ts:51:55
+     49|     const body = JSON.stringify({ id: 'evt_incident5', type: 'payment.…
+     50|     const r = await http().post('/api/v1/webhooks/payments').set('x-in…
+     51|     expect(r.status).toBe(200); expect(r.body.result).toBe('applied');
+       |                                                       ^
+     52|     expect((await query('SELECT status FROM claims WHERE id=$1', [c.cl…
+     53|     expect((await query(`SELECT provider_ref FROM payment_attempts WHE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/incidents.test.ts > INC-5 failed claim workflow: money moved but the provider ack was lost > sync-provider also recovers an un-acked attempt (no webhook at all)
+AssertionError: expected { synced: false, …(1) } to match object { synced: true, result: 'applied' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  Object {
+-   "result": "applied",
+-   "synced": true,
++   "synced": false,
+  }
+
+ ❯ test/incidents.test.ts:63:25
+     61|     await query(`UPDATE sandbox_payments SET status='succeeded' WHERE …
+     62|     const s = await http().post(`/api/v1/settlements/${c.settlementId}…
+     63|     expect(s.body.data).toMatchObject({ synced: true, result: 'applied…
+       |                         ^
+     64|     expect((await query('SELECT status FROM claims WHERE id=$1', [c.cl…
+     65|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 skipped (8)
+   Start at  23:00:27
+   Duration  13.99s (transform 653ms, setup 0ms, collect 2.34s, tests 7.08s, environment 0ms, prepare 270ms)
+

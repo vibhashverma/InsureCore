@@ -1,0 +1,22 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/incidents.test.ts
+# run at: 2026-12-01T19:15:26.540Z   exit code: 0   duration: 15.5s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/incidents.test.ts > INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused 994ms
+ ✓ test/incidents.test.ts > INC-4 unauthorized document access: listing must authorize EVERY target > claimId + policyId together cannot be used to read another customer's policy document metadata 410ms
+ ✓ test/incidents.test.ts > INC-5 failed claim workflow: money moved but the provider ack was lost > a webhook for an attempt that never got a provider_ref is still matched by idempotency key; claim reaches Reconciliation Pending 2250ms
+ ✓ test/incidents.test.ts > INC-5 failed claim workflow: money moved but the provider ack was lost > sync-provider also recovers an un-acked attempt (no webhook at all) 1893ms
+ ✓ test/incidents.test.ts > INC-2 incorrect premium: stored premiums must be reproducible under the pinned rule version > the premium audit detects a policy whose stored premium no longer matches its pinned rules
+ ✓ test/incidents.test.ts > INC-2 incorrect premium: stored premiums must be reproducible under the pinned rule version > wrong rule version applied to a renewal-style repricing yields a different premium that the audit exposes
+ ✓ test/incidents.test.ts > INC-6 timezone date skew: one business date (UTC) across browser, API, DB and Python > every DB session runs in UTC and current_date equals the UTC date
+ ✓ test/incidents.test.ts > INC-6 timezone date skew: one business date (UTC) across browser, API, DB and Python > a quote that starts on the UTC date is accepted by the real premium service (no START_IN_PAST)
+ ✓ test/incidents.test.ts > INC-1 duplicate settlement: constraints are the last line of defence and are verified > schema guard: the settlement/payment uniqueness constraints exist (a migration that drops them fails this test)
+ ✓ test/incidents.test.ts > INC-1 duplicate settlement: constraints are the last line of defence and are verified > the duplicate-settlement detector reports nothing on healthy data and finds seeded duplicates
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  00:45:14
+   Duration  11.64s (transform 558ms, setup 0ms, collect 1.81s, tests 6.95s, environment 0ms, prepare 213ms)
+

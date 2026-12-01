@@ -1,0 +1,97 @@
+# InsureCore full stack.   cp .env.example .env  (edit secrets)  &&  docker compose up -d --build
+# STATUS: written to the Assessment 09 spec but NOT executed on the author's machine (Docker is not installed there).
+# The same stack was verified WITHOUT Docker (docs/deployment/local-setup-windows.md). First `docker compose up` here may need small fixes.
+name: insurecore
+
+x-node-env: &node-env
+  NODE_ENV: ${NODE_ENV:-production}
+  DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET in .env}
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?set INTERNAL_SERVICE_TOKEN in .env}
+  PREMIUM_SERVICE_URL: http://premium:8711
+  ANALYTICS_SERVICE_URL: http://analytics:8712
+  SANDBOX_ENABLED: ${SANDBOX_ENABLED:-false}
+  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3100}
+  AUTO_MIGRATE: "false"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: "${POSTGRES_USER}", POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}", POSTGRES_DB: "${POSTGRES_DB}" }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"], interval: 5s, timeout: 3s, retries: 10 }
+    networks: [backend]            # NOT published to the host: database is reachable only from the compose network
+    restart: unless-stopped
+    deploy: { resources: { limits: { memory: 512M } } }
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["scale"]            # optional: reserved for BullMQ / distributed rate limiting (not used by current code, see DECISIONS D-05)
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+    networks: [backend]
+
+  migrate:                         # one-shot, runs before api/worker start
+    build: { context: ., dockerfile: docker/node.Dockerfile, args: { APP: insurance-api } }
+    command: ["node", "--import", "tsx", "src/cli.ts", "migrate"]
+    environment: *node-env
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [backend]
+    restart: "no"
+
+  premium:
+    build: { context: ., dockerfile: docker/python.Dockerfile, args: { APP: premium-service, PORT: "8711" } }
+    networks: [backend]
+    restart: unless-stopped
+    deploy: { resources: { limits: { memory: 256M } } }
+
+  analytics:
+    build: { context: ., dockerfile: docker/python.Dockerfile, args: { APP: claims-analytics, PORT: "8712" } }
+    networks: [backend]
+    restart: unless-stopped
+    deploy: { resources: { limits: { memory: 256M } } }
+
+  api:
+    build: { context: ., dockerfile: docker/node.Dockerfile, args: { APP: insurance-api } }
+    environment: { <<: *node-env, PORT: "4100" }
+    volumes: [documents:/data/storage]          # private document store (mock object storage)
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      premium: { condition: service_healthy }
+    networks: [backend, frontend]
+    stop_grace_period: 15s                       # graceful shutdown: SIGTERM -> finish requests -> exit
+    restart: unless-stopped
+    deploy: { resources: { limits: { memory: 512M } } }
+
+  worker:
+    build: { context: ., dockerfile: docker/node.Dockerfile, args: { APP: workers } }
+    environment: { <<: *node-env, PORT: "0" }
+    volumes: [documents:/data/storage]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: { test: ["CMD-SHELL", "exit 0"], interval: 30s }
+    networks: [backend]
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: docker/web.Dockerfile, args: { API_INTERNAL_URL: "http://api:4100" } }
+    depends_on: { api: { condition: service_healthy } }
+    networks: [frontend]
+    ports: ["3100:3100"]
+    restart: unless-stopped
+
+  proxy:                           # HTTPS reverse proxy (Caddy obtains certificates automatically for a real DOMAIN)
+    image: caddy:2-alpine
+    profiles: ["prod"]
+    volumes: ["./docker/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data"]
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:-localhost}" }
+    depends_on: [web]
+    networks: [frontend]
+
+networks:
+  backend: { internal: true }      # no outbound/inbound internet for db & internal services
+  frontend: {}
+volumes: { pgdata: {}, redisdata: {}, documents: {}, caddy_data: {} }

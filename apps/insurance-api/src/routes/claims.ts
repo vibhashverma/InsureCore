@@ -179,6 +179,9 @@ route(router, { method: 'post', path: '/claims/:id/decision', tag: 'Claims', sum
       if (want === 'approved') {
         const last = (await c.query('SELECT * FROM assessments WHERE claim_id=$1 ORDER BY version DESC LIMIT 1', [claim.id])).rows[0];
         if (!last || last.recommendation !== 'approve') throw unprocessable('ASSESSMENT_DOES_NOT_SUPPORT_APPROVAL', 'Latest assessment must recommend approval');
+        // INC-3: evidence can become incomplete AFTER assessment (e.g. a file fails integrity processing), so re-check it here too
+        const ev = await evidenceStatus(c, claim);
+        if (!ev.complete) throw unprocessable('EVIDENCE_INCOMPLETE', 'Required evidence is missing or was rejected; request it before approving', { missing: ev.missing });
         const { calc } = await computeEligibility(c, claim, req.ctx.requestId); // re-check at decision time
         if (!calc.eligible || calc.payable === '0.00') throw unprocessable('NOT_ELIGIBLE_FOR_APPROVAL', 'Claim is no longer eligible for approval', calc.reasons);
         await transition(c, req.ctx, claim.id, 'Approved', { idempotencyKey: idemKey(req), reason: req.parsedBody.reason,

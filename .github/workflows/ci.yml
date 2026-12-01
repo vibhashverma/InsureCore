@@ -1,0 +1,154 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+permissions: { contents: read }
+concurrency:
+  group: "ci-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  python-calculation-tests:                 # A11: calculation tests (premium/eligibility + analytics + rule immutability)
+    runs-on: ubuntu-latest
+    strategy: { matrix: { svc: [premium-service, claims-analytics] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: 'apps/${{ matrix.svc }}/requirements.txt' }
+      - run: pip install -r apps/${{ matrix.svc }}/requirements.txt
+      - run: python -m pytest -q -s
+        working-directory: apps/${{ matrix.svc }}
+
+  api-tests:                                # A11: API + integration + security + concurrency tests against REAL PostgreSQL + REAL premium service
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: insurecore, POSTGRES_PASSWORD: insurecore_dev, POSTGRES_DB: insurecore_test }
+        ports: ['5439:5432']
+        options: >-
+          --health-cmd "pg_isready -U insurecore" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r apps/premium-service/requirements.txt
+      - run: npm ci
+      - run: npm run typecheck --workspace @insurecore/insurance-api
+      - run: npx vitest run --reporter=verbose | tee api-test-results.txt
+        working-directory: apps/insurance-api
+        env: { PYTHON_BIN: python }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: api-test-results, path: apps/insurance-api/api-test-results.txt }
+
+  web-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck --workspace @insurecore/web
+      - run: npm test --workspace @insurecore/web
+      - run: npm run build --workspace @insurecore/web
+
+  governance-checks:                        # A10: migration + rules review controls
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Migrations are append-only (existing files must not change)
+        run: |
+          changed=$(git diff --name-status origin/${{ github.base_ref }}...HEAD -- database/migrations | grep -E '^(M|D|R)' || true)
+          if [ -n "$changed" ]; then echo "::error::Existing migrations were modified/deleted/renamed:"; echo "$changed"; exit 1; fi
+      - name: Rule changes need the rules-change label, tests and a changelog entry
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -q '^apps/premium-service/app/rules.py$'; then
+            echo '${{ toJSON(github.event.pull_request.labels.*.name) }}' | grep -q 'rules-change' || { echo "::error::rules.py changed: add the 'rules-change' label (requires CODEOWNERS review)"; exit 1; }
+            git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -q '^apps/premium-service/tests/' || { echo "::error::rules.py changed without test changes"; exit 1; }
+            git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -q '^CHANGELOG.md$' || { echo "::error::rules.py changed without a CHANGELOG.md entry"; exit 1; }
+          fi
+      - name: Issue traceability (PR body references an issue) and semantic title
+        run: |
+          echo "title: ${{ github.event.pull_request.title }}"
+          echo '${{ github.event.pull_request.title }}' | grep -Eq '^(feat|fix|docs|test|chore|refactor|perf|ci|build)(\([a-z0-9-]+\))?!?: .+' || { echo "::error::PR title must follow Conventional Commits"; exit 1; }
+          echo '${{ github.event.pull_request.body }}' | grep -Eiq '(closes|fixes|refs|resolves) #[0-9]+' || { echo "::error::PR body must reference an issue (e.g. 'Closes #12')"; exit 1; }
+
+  security-scans:                           # A11: security + dependency scans
+    runs-on: ubuntu-latest
+    permissions: { contents: read, security-events: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: npm audit (fail on high/critical in production deps)
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: pip-audit
+        run: |
+          pip install pip-audit
+          pip-audit -r apps/premium-service/requirements.txt
+          pip-audit -r apps/claims-analytics/requirements.txt
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: github/codeql-action/init@v3
+        with: { languages: 'javascript-typescript,python' }
+      - uses: github/codeql-action/analyze@v3
+
+  e2e:                                      # A11/A12: Playwright against the real running stack
+    needs: [api-tests, web-tests, python-calculation-tests]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: insurecore, POSTGRES_PASSWORD: insurecore_dev, POSTGRES_DB: insurecore }
+        ports: ['5439:5432']
+        options: --health-cmd "pg_isready -U insurecore" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://insurecore:insurecore_dev@localhost:5439/insurecore
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r apps/premium-service/requirements.txt -r apps/claims-analytics/requirements.txt && npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Start stack
+        run: |
+          (cd apps/insurance-api && npx tsx src/cli.ts migrate && npx tsx src/cli.ts seed)
+          (cd apps/premium-service && python -m uvicorn app.main:app --port 8711 &)
+          (cd apps/claims-analytics && python -m uvicorn app.main:app --port 8712 &)
+          (cd apps/insurance-api && npx tsx src/server.ts &)
+          (cd apps/workers && npx tsx src/index.ts &)
+          (cd apps/web && npx next build && npx next start -p 3100 &)
+          npx --yes wait-on http://localhost:3100/login http://localhost:4100/ready -t 120000
+      - run: npx playwright test
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-evidence, path: 'evidence/**' }
+
+  docker-build:                             # A11: image builds (no push on PRs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: docker build -f docker/node.Dockerfile --build-arg APP=insurance-api -t insurecore-api:ci .
+      - run: docker build -f docker/node.Dockerfile --build-arg APP=workers -t insurecore-workers:ci .
+      - run: docker build -f docker/python.Dockerfile --build-arg APP=premium-service --build-arg PORT=8711 -t insurecore-premium:ci .
+      - run: docker build -f docker/python.Dockerfile --build-arg APP=claims-analytics --build-arg PORT=8712 -t insurecore-analytics:ci .
+      - run: docker build -f docker/web.Dockerfile -t insurecore-web:ci .
+      - name: Image vulnerability scan
+        uses: aquasecurity/trivy-action@0.24.0
+        with: { image-ref: insurecore-api:ci, severity: 'CRITICAL,HIGH', exit-code: '1', ignore-unfixed: true }

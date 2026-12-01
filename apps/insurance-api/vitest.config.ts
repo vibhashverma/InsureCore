@@ -5,6 +5,7 @@ export default defineConfig({
     globalSetup: ['./test/globalSetup.ts'],
     include: ['test/**/*.test.ts'],
     fileParallelism: false,
+    coverage: { provider: 'v8', all: false, include: ['src/**/*.ts'], exclude: ['src/cli.ts', 'src/server.ts'], reporter: ['text-summary', 'text'] },
     testTimeout: 30000,
     hookTimeout: 60000,
     env: {

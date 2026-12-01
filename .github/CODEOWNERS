@@ -1,0 +1,21 @@
+# Code owners are automatically requested for review. With branch protection "Require review from Code Owners",
+# these paths CANNOT be merged without the named owner's approval. Replace the placeholder teams with real GitHub handles.
+
+# Rating & eligibility rules: money-affecting, requires actuarial/underwriting sign-off
+/apps/premium-service/app/rules.py          @insurecore/underwriting-leads @insurecore/engineering-leads
+/apps/premium-service/rules.lock.json       @insurecore/underwriting-leads @insurecore/engineering-leads
+/apps/premium-service/app/engine.py         @insurecore/underwriting-leads @insurecore/engineering-leads
+
+# Database migrations: schema + data integrity
+/database/migrations/                       @insurecore/data-owners @insurecore/engineering-leads
+
+# Claims state machine, payments and authorization
+/apps/insurance-api/src/claims/             @insurecore/claims-leads @insurecore/engineering-leads
+/apps/insurance-api/src/routes/settlements.ts @insurecore/finance-leads @insurecore/engineering-leads
+/apps/insurance-api/src/access.ts           @insurecore/security-leads
+/apps/insurance-api/src/auth.ts             @insurecore/security-leads
+
+# Pipelines and deployment
+/.github/                                   @insurecore/devops-leads
+/docker/                                    @insurecore/devops-leads
+/docker-compose.yml                         @insurecore/devops-leads

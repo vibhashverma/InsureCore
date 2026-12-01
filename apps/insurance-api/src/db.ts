@@ -10,7 +10,8 @@ import { log } from './logger';
 import pg from 'pg';
 pg.types.setTypeParser(1082, (v: string) => v);
 
-export const pool = new Pool({ connectionString: config.databaseUrl, max: 20, idleTimeoutMillis: 30000, connectionTimeoutMillis: 5000 });
+// INC-6: business date = UTC date. Every session runs in UTC so current_date/now()::date agree with the browser and the Python service.
+export const pool = new Pool({ connectionString: config.databaseUrl, max: 20, idleTimeoutMillis: 30000, connectionTimeoutMillis: 5000, options: '-c timezone=UTC' });
 pool.on('error', (e) => log.error('pg pool error', { err: e.message }));
 
 export type Db = Pick<PoolClient, 'query'>;

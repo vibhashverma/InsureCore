@@ -1,0 +1,25 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/capstone.test.ts
+# run at: 2026-12-01T19:15:01.533Z   exit code: 0   duration: 16.4s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/capstone.test.ts > capstone: no double approval > two concurrent approval requests (different keys) -> exactly one approval, one settlement, one Approved event 1053ms
+ ✓ test/capstone.test.ts > capstone: no double approval > concurrent approve vs reject -> one wins, the other gets 409 CLAIM_ALREADY_DECIDED; state is consistent 324ms
+ ✓ test/capstone.test.ts > capstone: no double approval > repeating an approval later is a no-op replay; flipping it afterwards is refused 314ms
+ ✓ test/capstone.test.ts > capstone: no double approval > database invariant: a second settlement row for the same claim is impossible
+ ✓ test/capstone.test.ts > capstone: no double payment > duplicate payout request with the SAME Idempotency-Key (sequential + concurrent) -> one attempt, one provider payment 561ms
+ ✓ test/capstone.test.ts > capstone: no double payment > concurrent payout requests with DIFFERENT keys -> one in flight, others 409 PAYMENT_IN_PROGRESS 330ms
+ ✓ test/capstone.test.ts > capstone: no double payment > database invariant: two active payment attempts for one settlement are impossible
+ ✓ test/capstone.test.ts > capstone: no double payment > retry after provider TIMEOUT with the same key is safe: outcome unknown -> no second payment, claim not closed 1859ms
+ ✓ test/capstone.test.ts > capstone: no double payment > process restart mid-payment: intent is durable; a fresh request with the same key resumes, and a lost webhook is recoverable via sync-provider 991ms
+ ✓ test/capstone.test.ts > capstone: no double payment > duplicate payment callback (same event twice, and a re-keyed redelivery) -> paid exactly once 302ms
+ ✓ test/capstone.test.ts > capstone: no double payment > failed settlement: a declined payment does NOT close the claim; a retry with a new key succeeds; the old key is not reusable
+ ✓ test/capstone.test.ts > capstone: no double payment > provider-reported failure webhook -> Payment Failed; a late "succeeded" for the failed attempt is flagged as an anomaly, never applied silently
+ ✓ test/capstone.test.ts > capstone: no double payment > reconciliation refuses when provider state or amount disagrees with our records
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  00:44:48
+   Duration  12.54s (transform 569ms, setup 0ms, collect 1.81s, tests 7.79s, environment 0ms, prepare 221ms)
+

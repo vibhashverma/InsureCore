@@ -1,0 +1,12 @@
+# command: (cd .) node scripts/health-check.mjs
+# run at: 2026-12-01T19:17:52.643Z   exit code: 0   duration: 0.7s
+
+OK   200 web (login page)       http://localhost:3100/login
+OK   200 api /health            http://localhost:4100/health
+OK   200 api /ready (db)        http://localhost:4100/ready
+OK   200 api via web proxy      http://localhost:3100/api/v1/products
+OK   200 premium /ready         http://localhost:8711/ready
+OK   200 analytics /ready       http://localhost:8712/ready
+OK   200 api /metrics           http://localhost:4100/metrics
+
+2026-12-01T19:17:52.456Z  all healthy

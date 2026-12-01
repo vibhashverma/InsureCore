@@ -1,4 +1,28 @@
-{ "name": "insurecore", "private": true, "version": "0.1.0",
-  "workspaces": ["apps/insurance-api","apps/web","apps/workers"],
-  "scripts": {"db:start":"node scripts/db-embedded.mjs","test":"npm -w apps/insurance-api test"},
-  "devDependencies": {"embedded-postgres":"latest"} }
+{
+    "name": "insurecore",
+    "private": true,
+    "version": "0.1.0",
+    "workspaces": [
+        "apps/insurance-api",
+        "apps/web",
+        "apps/workers"
+    ],
+    "scripts": {
+        "db:start": "node scripts/db-embedded.mjs",
+        "test": "npm -w apps/insurance-api test",
+        "lint": "eslint apps/insurance-api/src apps/insurance-api/test apps/web/src apps/workers/src"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "embedded-postgres": "latest",
+        "eslint": "^10.16.0",
+        "mermaid": "^12.4.1",
+        "prettier": "^3.10.1",
+        "typescript-eslint": "^8.74.0"
+    },
+    "overrides": {
+        "next": {
+            "postcss": "8.5.34"
+        }
+    }
+}

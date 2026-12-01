@@ -1,0 +1,6 @@
+# INC-6 reproduction (before fix) — 2026-12-02T00:07:46+05:30
+# Machine local date: 2026-12-02   UTC date: 2026-12-01   (UTC+5:30 machine just after local midnight)
+# Browser default 'cover starts on' = UTC date; premium-service used date.today() (local); DB current_date used the server TZ (Asia/Calcutta).
+
+{"rule_version":"2026.1","eligibility":{"status":"ineligible","reasons":["START_IN_PAST: coverage cannot start before today"]},"premium":null}
+DB session: {"d":"2026-12-02","tz":"Asia/Calcutta","utc":"2026-12-01"}

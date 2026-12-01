@@ -9,6 +9,7 @@ import { AppError, forbidden, notFound } from '../errors';
 import { pageQuery, paged, route } from '../http';
 import { requeueFailed } from '../jobs';
 import { log } from '../logger';
+import { auditPremiums, findDuplicatePayouts } from '../domain/premiumAudit';
 
 export const router = Router();
 const ROLES = ['policyholder', 'agent', 'underwriter', 'claims_officer', 'finance_officer', 'administrator'] as const;
@@ -126,3 +127,6 @@ route(router, { method: 'get', path: '/reports/analytics', tag: 'Reports', summa
       throw new AppError(503, 'ANALYTICS_UNAVAILABLE', 'Analytics service is temporarily unavailable');
     }
   });
+
+route(router, { method: 'get', path: '/admin/integrity', tag: 'Audit', summary: 'Integrity checks: premiums reproducible under pinned rules; no duplicate approvals/payouts', perm: 'audit:read' },
+  async () => ({ premiums: await auditPremiums(500), duplicatePayouts: await findDuplicatePayouts() }));

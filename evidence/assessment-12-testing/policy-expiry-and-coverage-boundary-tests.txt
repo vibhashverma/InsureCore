@@ -1,0 +1,18 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/claims.test.ts -t "expiry|boundary|effective|aggregate|exclusions|cancelled"
+# run at: 2026-12-01T19:14:28.411Z   exit code: 0   duration: 11.9s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > policy expiry boundary: coverage window is [effective, expiration) — loss ON the expiration date is NOT covered 643ms
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > loss before the effective date is not eligible; effective date itself is
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > coverage boundary: payout is capped at the coverage limit; deductible applied 529ms
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > exclusions: an excluded cause cannot be approved 358ms
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > cancelled policy: loss before cancellation still covered, loss after is not
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > aggregate limit: a second claim cannot pay beyond the remaining limit 406ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 10 skipped (16)
+   Start at  00:44:20
+   Duration  8.10s (transform 655ms, setup 0ms, collect 2.00s, tests 3.28s, environment 0ms, prepare 211ms)
+

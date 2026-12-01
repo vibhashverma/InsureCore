@@ -1,0 +1,53 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/quotes-policies.test.ts test/claims.test.ts test/auth.test.ts
+# run at: 2026-12-01T19:12:53.350Z   exit code: 0   duration: 37.5s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/claims.test.ts > claims workflow: happy path end-to-end > quote -> policy -> claim -> evidence -> assess -> approve -> settle -> pay -> reconcile -> Closed 1359ms
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > submit with missing evidence -> Incomplete; uploading the rest auto-advances to Pending Assignment
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > assessment is refused while evidence is missing 363ms
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > duplicate claim (same policy/coverage/cause/loss date) is rejected; Idempotency-Key replays the original
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > validation: future loss date, bad amount, unknown policy
+ ✓ test/claims.test.ts > state machine: invalid transitions are blocked > cannot skip steps (decide before assessment) and cannot act on a claim that is not yours 360ms
+ ✓ test/claims.test.ts > state machine: invalid transitions are blocked > assign / start-review replays are idempotent (no duplicate events)
+ ✓ test/claims.test.ts > state machine: invalid transitions are blocked > claim_events and audit_logs are append-only at the database level
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > policy expiry boundary: coverage window is [effective, expiration) — loss ON the expiration date is NOT covered 357ms
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > loss before the effective date is not eligible; effective date itself is
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > coverage boundary: payout is capped at the coverage limit; deductible applied 440ms
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > exclusions: an excluded cause cannot be approved
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > cancelled policy: loss before cancellation still covered, loss after is not
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > aggregate limit: a second claim cannot pay beyond the remaining limit
+ ✓ test/claims.test.ts > appeals > policyholder appeals; the original decider cannot review it; a different officer approves -> settlement opens once 357ms
+ ✓ test/claims.test.ts > appeals > appeal rejected -> claim can be closed; appeal outside the window is refused 411ms
+ ✓ test/quotes-policies.test.ts > quotes > creates a quote priced by the Python engine; stores pinned rule version; money is a decimal string
+ ✓ test/quotes-policies.test.ts > quotes > rejects invalid input: limit out of range, deductible >= limit, missing mandatory coverage, duplicate coverage
+ ✓ test/quotes-policies.test.ts > quotes > rejects ineligible applicants (age) and past start dates with reasons
+ ✓ test/quotes-policies.test.ts > quotes > fails safe (503, no internals) when the premium service is unreachable 639ms
+ ✓ test/quotes-policies.test.ts > quotes > HEALTH product is referred to underwriting; decision -> accept -> issue; decision is idempotent
+ ✓ test/quotes-policies.test.ts > quotes > an expired quote cannot be accepted
+ ✓ test/quotes-policies.test.ts > quotes > record-level access: other holders get 404; agent scope enforced 502ms
+ ✓ test/quotes-policies.test.ts > quotes > lists with pagination and status filter
+ ✓ test/quotes-policies.test.ts > policies > issue is idempotent: a second issue returns the SAME policy, no duplicate
+ ✓ test/quotes-policies.test.ts > policies > concurrent issue requests create exactly one policy
+ ✓ test/quotes-policies.test.ts > policies > masks national id for non-owners; owner sees it
+ ✓ test/quotes-policies.test.ts > policies > cancel is idempotent; renewal outside window is refused
+ ✓ test/quotes-policies.test.ts > policies > renewal inside the window re-rates under the CURRENT rule; old policy keeps its version; renewing twice returns the same renewal
+ ✓ test/quotes-policies.test.ts > policies > endorsement: premium delta computed under the PINNED rule version; underwriter approval applies it once
+ ✓ test/quotes-policies.test.ts > policies > endorsement validation: past effective date and coverage out of range
+ ✓ test/auth.test.ts > authentication > logs in and returns tokens + user (success path)
+ ✓ test/auth.test.ts > authentication > rejects bad credentials with a generic error (no user enumeration)
+ ✓ test/auth.test.ts > authentication > locks the account after repeated failures 526ms
+ ✓ test/auth.test.ts > authentication > validates input and never leaks stack traces
+ ✓ test/auth.test.ts > authentication > 401 without / with garbage token
+ ✓ test/auth.test.ts > authentication > refresh rotates; reusing a rotated token revokes ALL sessions (reuse detection)
+ ✓ test/auth.test.ts > authentication > logout revokes the session immediately
+ ✓ test/auth.test.ts > authentication > deactivating a user revokes their sessions at once (admin) 336ms
+ ✓ test/auth.test.ts > authentication > admin cannot change own role
+ ✓ test/auth.test.ts > authentication > /health, /ready and /metrics are available
+
+ Test Files  3 passed (3)
+      Tests  41 passed (41)
+   Start at  00:42:26
+   Duration  27.00s (transform 869ms, setup 0ms, collect 8.83s, tests 11.27s, environment 1ms, prepare 1.12s)
+

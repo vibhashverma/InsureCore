@@ -1,0 +1,20 @@
+# command: (cd apps/web) npx playwright test
+# run at: 2026-12-01T19:17:38.262Z   exit code: 0   duration: 30.9s
+
+
+Running 12 tests using 1 worker
+
+  ok  1 e2e\journey.spec.ts:8:3 › InsureCore end-to-end journey › public: catalog, comparison and anonymous estimate (2.7s)
+  ok  2 e2e\journey.spec.ts:29:3 › InsureCore end-to-end journey › form validation is visible, accessible and keyboard friendly (1.2s)
+  ok  3 e2e\journey.spec.ts:42:3 › InsureCore end-to-end journey › policyholder: quote -> accept -> issue policy -> claim -> evidence -> submit (5.9s)
+  ok  4 e2e\journey.spec.ts:81:3 › InsureCore end-to-end journey › authorization: another policyholder cannot open this claim (server-side) (1.4s)
+  ok  5 e2e\journey.spec.ts:89:3 › InsureCore end-to-end journey › claims officer: assign -> review -> assess -> approve (3.1s)
+  ok  6 e2e\journey.spec.ts:109:3 › InsureCore end-to-end journey › finance: approve settlement -> sandbox pay -> duplicate callback -> reconcile (2.2s)
+  ok  7 e2e\journey.spec.ts:129:3 › InsureCore end-to-end journey › policyholder sees the claim closed and a payment notification (2.0s)
+  ok  8 e2e\journey.spec.ts:146:5 › role portals render real data › agent dashboard (1.2s)
+  ok  9 e2e\journey.spec.ts:146:5 › role portals render real data › underwriter dashboard (1.1s)
+  ok 10 e2e\journey.spec.ts:146:5 › role portals render real data › admin dashboard (1.2s)
+  ok 11 e2e\journey.spec.ts:152:3 › role portals render real data › admin analytics page shows informational disclaimer (1.3s)
+  ok 12 e2e\journey.spec.ts:158:3 › role portals render real data › mobile viewport has a working menu (1.4s)
+
+  12 passed (26.9s)

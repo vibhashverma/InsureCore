@@ -1,0 +1,153 @@
+# command: (cd .) git log --stat --format="%h %an %ad %s" --date=short -n 40
+# run at: 2026-12-01T19:17:38.550Z   exit code: 0   duration: 0.3s
+
+0c20053 vibhashverma78 2026-12-01 feat(web,analytics,workers): Next.js portals for all roles, FastAPI claims analytics, background worker, Playwright e2e with real evidence screenshots
+
+ .gitattributes                                     |    1 +
+ .gitignore                                         |    1 +
+ apps/claims-analytics/app/__init__.py              |    0
+ apps/claims-analytics/app/analytics.py             |  122 +
+ apps/claims-analytics/app/main.py                  |  102 +
+ apps/claims-analytics/requirements.txt             |    5 +
+ apps/claims-analytics/tests/test_analytics.py      |  107 +
+ apps/insurance-api/src/config.ts                   |    8 +-
+ apps/insurance-api/src/openapi.ts                  |    2 +-
+ apps/web/e2e/helpers.ts                            |   26 +
+ apps/web/e2e/journey.spec.ts                       |  167 +
+ apps/web/next.config.mjs                           |   18 +
+ apps/web/package.json                              |   36 +
+ apps/web/playwright.config.ts                      |   11 +
+ apps/web/postcss.config.mjs                        |    1 +
+ apps/web/src/app/(app)/admin/analytics/page.tsx    |   24 +
+ apps/web/src/app/(app)/admin/audit/page.tsx        |   14 +
+ apps/web/src/app/(app)/admin/jobs/page.tsx         |   15 +
+ apps/web/src/app/(app)/admin/products/page.tsx     |   25 +
+ apps/web/src/app/(app)/admin/users/page.tsx        |   26 +
+ apps/web/src/app/(app)/claims/[id]/page.tsx        |   83 +
+ apps/web/src/app/(app)/claims/new/page.tsx         |   41 +
+ apps/web/src/app/(app)/claims/page.tsx             |   23 +
+ apps/web/src/app/(app)/customers/page.tsx          |   14 +
+ apps/web/src/app/(app)/dashboard/page.tsx          |   47 +
+ apps/web/src/app/(app)/endorsements/page.tsx       |   21 +
+ apps/web/src/app/(app)/layout.tsx                  |    6 +
+ apps/web/src/app/(app)/notifications/page.tsx      |   11 +
+ apps/web/src/app/(app)/policies/[id]/page.tsx      |   46 +
+ apps/web/src/app/(app)/policies/page.tsx           |   14 +
+ apps/web/src/app/(app)/quotes/[id]/page.tsx        |   39 +
+ apps/web/src/app/(app)/quotes/new/page.tsx         |    8 +
+ apps/web/src/app/(app)/quotes/page.tsx             |   20 +
+ apps/web/src/app/(app)/settlements/[id]/page.tsx   |   50 +
+ apps/web/src/app/(app)/settlements/page.tsx        |   15 +
+ apps/web/src/app/estimate/page.tsx                 |   17 +
+ apps/web/src/app/globals.css                       |    8 +
+ apps/web/src/app/layout.tsx                        |   10 +
+ apps/web/src/app/login/page.tsx                    |   30 +
+ apps/web/src/app/page.tsx                          |   41 +
+ apps/web/src/app/products/[id]/page.tsx            |   23 +
+ apps/web/src/app/providers.tsx                     |    9 +
+ apps/web/src/components/QuoteForm.tsx              |  112 +
+ apps/web/src/components/Shell.tsx                  |   40 +
+ apps/web/src/components/ui.tsx                     |   74 +
+ apps/web/src/lib/api.ts                            |   65 +
+ apps/web/src/lib/auth.tsx                          |   29 +
+ apps/web/src/lib/format.ts                         |   22 +
+ apps/web/src/lib/hooks.ts                          |   21 +
+ apps/web/src/lib/schemas.ts                        |    9 +
+ apps/web/tailwind.config.ts                        |    7 +
+ apps/web/test-results/.last-run.json               |    4 +
+ apps/web/tsconfig.json                             |   10 +
+ apps/workers/package.json                          |    8 +
+ apps/workers/src/index.ts                          |   35 +
+ .../assessment-01-frontend/admin-dashboard.png     |  Bin 0 -> 33498 bytes
+ evidence/assessment-01-frontend/agent-portal.png   |  Bin 0 -> 44188 bytes
+ .../assessment-01-frontend/claim-submission.png    |  Bin 0 -> 52184 bytes
+ .../assessment-01-frontend/claims-dashboard.png    |  Bin 0 -> 36898 bytes
+ .../assessment-01-frontend/coverage-comparison.png |  Bin 0 -> 255970 bytes
+ .../assessment-01-frontend/evidence-upload.png     |  Bin 0 -> 69520 bytes
+ .../login-validation-error.png                     |  Bin 0 -> 33774 bytes
+ evidence/assessment-01-frontend/mobile-view.png    |  Bin 0 -> 57905 bytes
+ .../policyholder-dashboard.png                     |  Bin 0 -> 55168 bytes
+ .../assessment-01-frontend/product-catalog.png     |  Bin 0 -> 230515 bytes
+ .../assessment-01-frontend/quote-calculator.png    |  Bin 0 -> 73663 bytes
+ .../underwriter-dashboard.png                      |  Bin 0 -> 37578 bytes
+ evidence/assessment-02-backend/policy-issued.png   |  Bin 0 -> 63676 bytes
+ evidence/assessment-02-backend/quote-generated.png |  Bin 0 -> 48614 bytes
+ .../cross-user-claim-denied.png                    |  Bin 0 -> 21221 bytes
+ .../analytics-dashboard.png                        |  Bin 0 -> 98894 bytes
+ .../assessment-form.png                            |  Bin 0 -> 111197 bytes
+ .../claim-approved.png                             |  Bin 0 -> 119867 bytes
+ .../claim-closed-timeline.png                      |  Bin 0 -> 144087 bytes
+ .../assessment-08-integrations/payment-pending.png |  Bin 0 -> 66222 bytes
+ .../settlement-reconciled.png                      |  Bin 0 -> 46413 bytes
+ .../capstone/duplicate-callback-single-payment.png |  Bin 0 -> 48110 bytes
+ package-lock.json                                  | 4214 ++++++++++++++++++--
+ 78 files changed, 5520 insertions(+), 417 deletions(-)
+e8e71b4 vibhashverma78 2026-12-01 test(api): 80 integration tests incl. capstone no-double-approve/pay, security, idempotency, jobs Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ apps/insurance-api/test/auth.test.ts            |  86 +++++++++
+ apps/insurance-api/test/capstone.test.ts        | 174 +++++++++++++++++++
+ apps/insurance-api/test/claims.test.ts          | 222 ++++++++++++++++++++++++
+ apps/insurance-api/test/globalSetup.ts          |  31 ++++
+ apps/insurance-api/test/helpers.ts              | 100 +++++++++++
+ apps/insurance-api/test/integrations.test.ts    | 138 +++++++++++++++
+ apps/insurance-api/test/quotes-policies.test.ts | 176 +++++++++++++++++++
+ apps/insurance-api/test/security.test.ts        | 166 ++++++++++++++++++
+ 8 files changed, 1093 insertions(+)
+971bec4 vibhashverma78 2026-12-01 feat(api): Express API - auth, quotes, policies, claims state machine, documents, settlements, webhooks, admin Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ apps/insurance-api/package.json                    |  35 +++
+ apps/insurance-api/src/access.ts                   |  51 ++++
+ apps/insurance-api/src/app.ts                      |  53 +++++
+ apps/insurance-api/src/audit.ts                    |  10 +
+ apps/insurance-api/src/auth.ts                     | 111 +++++++++
+ apps/insurance-api/src/claims/service.ts           |  64 +++++
+ apps/insurance-api/src/claims/stateMachine.ts      |  97 ++++++++
+ apps/insurance-api/src/cli.ts                      |  21 ++
+ apps/insurance-api/src/config.ts                   |  31 +++
+ apps/insurance-api/src/db.ts                       |  66 ++++++
+ apps/insurance-api/src/domain/pricing.ts           |  54 +++++
+ apps/insurance-api/src/errors.ts                   |  11 +
+ apps/insurance-api/src/handlers.ts                 |  37 +++
+ apps/insurance-api/src/http.ts                     | 144 ++++++++++++
+ apps/insurance-api/src/integrations/payments.ts    |  51 ++++
+ .../src/integrations/premiumClient.ts              |  40 ++++
+ apps/insurance-api/src/integrations/storage.ts     |  33 +++
+ apps/insurance-api/src/jobs.ts                     |  54 +++++
+ apps/insurance-api/src/logger.ts                   |  30 +++
+ apps/insurance-api/src/money.ts                    |  15 ++
+ apps/insurance-api/src/notifications.ts            |  21 ++
+ apps/insurance-api/src/openapi.ts                  |  40 ++++
+ apps/insurance-api/src/routes/admin.ts             | 128 ++++++++++
+ apps/insurance-api/src/routes/auth.ts              |  37 +++
+ apps/insurance-api/src/routes/catalog.ts           |  69 ++++++
+ apps/insurance-api/src/routes/claims.ts            | 257 +++++++++++++++++++++
+ apps/insurance-api/src/routes/documents.ts         | 117 ++++++++++
+ apps/insurance-api/src/routes/identity.ts          |  29 +++
+ apps/insurance-api/src/routes/policies.ts          | 177 ++++++++++++++
+ apps/insurance-api/src/routes/quotes.ts            | 132 +++++++++++
+ apps/insurance-api/src/routes/settlements.ts       | 219 ++++++++++++++++++
+ apps/insurance-api/src/seed.ts                     |  55 +++++
+ apps/insurance-api/src/server.ts                   |  24 ++
+ apps/insurance-api/tsconfig.json                   |   8 +
+ apps/insurance-api/vitest.config.ts                |  21 ++
+ 35 files changed, 2342 insertions(+)
+dbd88c9 vibhashverma78 2026-12-01 feat(premium): Decimal-based rating, eligibility and claim calculation with versioned rules (A05) Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ apps/premium-service/app/__init__.py         |   0
+ apps/premium-service/app/engine.py           |  97 +++++++++++++++++
+ apps/premium-service/app/main.py             | 154 +++++++++++++++++++++++++++
+ apps/premium-service/app/rules.py            |  47 ++++++++
+ apps/premium-service/requirements.txt        |   5 +
+ apps/premium-service/tests/test_benchmark.py |  21 ++++
+ apps/premium-service/tests/test_engine.py    | 104 ++++++++++++++++++
+ 7 files changed, 428 insertions(+)
+032da14 vibhashverma78 2026-12-01 chore: monorepo scaffold, embedded dev Postgres script, SQL migrations (schema, sandbox provider, rule versions) Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ .gitignore                                         |   14 +
+ database/migrations/001_init.sql                   |  260 ++
+ database/migrations/002_sandbox_provider.sql       |    9 +
+ .../migrations/003_reference_rule_versions.sql     |    5 +
+ package-lock.json                                  | 3775 ++++++++++++++++++++
+ package.json                                       |    4 +
+ scripts/db-embedded.mjs                            |   12 +
+ 7 files changed, 4079 insertions(+)

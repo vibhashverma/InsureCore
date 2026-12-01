@@ -1,0 +1,4 @@
+# command: (cd apps/web) npx tsc --noEmit && echo TYPECHECK_OK
+# run at: 2026-12-01T19:17:07.310Z   exit code: 0   duration: 13.8s
+
+TYPECHECK_OK

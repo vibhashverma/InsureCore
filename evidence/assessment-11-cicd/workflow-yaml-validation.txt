@@ -1,0 +1,4 @@
+# YAML syntax validation of workflow files (PyYAML) — 2026-12-02T00:20:20+05:30
+# This validates SYNTAX ONLY. The workflows have NEVER been executed on GitHub.
+OK .github/workflows\ci.yml | jobs: python-calculation-tests, api-tests, web-tests, governance-checks, security-scans, e2e, docker-build | triggers: ['pull_request', 'push']
+OK .github/workflows\release.yml | jobs: images, staging, production | triggers: ['push']

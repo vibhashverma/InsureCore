@@ -8,8 +8,15 @@ from app import engine, rules
 def test_correctness_and_perf_benchmark():
     rs = rules.get("2026.1")
     cov = [{"code": "A", "limit": D("50000.00"), "deductible": D("500.00"), "rate": D("0.02")}]
-    kw = dict(base_premium=D("200.00"), coverages=cov, age=35, region="north", prior_claims=1,
-              term_start=date(2026, 6, 10), term_end=date(2027, 6, 10))
+    kw = dict(
+        base_premium=D("200.00"),
+        coverages=cov,
+        age=35,
+        region="north",
+        prior_claims=1,
+        term_start=date(2026, 6, 10),
+        term_end=date(2027, 6, 10),
+    )
     first = engine.calculate_premium(rs, **kw)["premium"]
     n = 20000
     t = time.perf_counter()

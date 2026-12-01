@@ -1,0 +1,11 @@
+node_modules
+.next
+.pgdata
+.venv
+evidence
+reports
+videos
+docs/api/openapi.json
+docs/api/postman_collection.json
+package-lock.json
+*.md

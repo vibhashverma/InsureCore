@@ -1,0 +1,20 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/security.test.ts test/incidents.test.ts -t "document|INC-4"
+# run at: 2026-12-01T19:13:24.060Z   exit code: 0   duration: 15.8s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/security.test.ts > document authorization (resource-level) > owner, own agent and ASSIGNED officer can download; everyone else gets 404 and the denial is logged 1646ms
+ ✓ test/security.test.ts > document authorization (resource-level) > document URLs are not guessable and storage keys are never exposed
+ ✓ test/security.test.ts > document authorization (resource-level) > unsafe uploads are rejected: type, size, magic bytes, encoding; filename is sanitised; others cannot attach to my claim
+ ✓ test/security.test.ts > document authorization (resource-level) > documents cannot be added once a claim is decided (CLAIM_LOCKED)
+ ✓ test/security.test.ts > document authorization (resource-level) > re-uploading identical content is idempotent; new content for same kind creates version 2
+ ✓ test/security.test.ts > role-based and record-level access > sensitive fields: finance and admin never see claim narrative; admin cannot decide claims or read documents 493ms
+ ✓ test/incidents.test.ts > INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused 633ms
+ ✓ test/incidents.test.ts > INC-4 unauthorized document access: listing must authorize EVERY target > claimId + policyId together cannot be used to read another customer's policy document metadata 386ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed | 17 skipped (25)
+   Start at  00:43:12
+   Duration  11.70s (transform 596ms, setup 0ms, collect 2.96s, tests 5.08s, environment 1ms, prepare 519ms)
+

@@ -8,6 +8,8 @@ export interface PaymentProvider {
   readonly name: string;
   createPayment(i: { idempotencyKey: string; amount: string }): Promise<{ providerRef: string; status: 'pending' }>;
   getPayment(ref: string): Promise<{ status: 'pending' | 'succeeded' | 'failed'; amount: string } | null>;
+  /** Lookup by OUR idempotency key: recovers payments whose creation ack was lost (INC-5). */
+  getByIdempotencyKey(key: string): Promise<{ ref: string; status: 'pending' | 'succeeded' | 'failed'; amount: string } | null>;
 }
 
 export type SandboxBehavior = 'ok' | 'timeout' | 'decline' | 'error';
@@ -27,6 +29,10 @@ export class SandboxPaymentProvider implements PaymentProvider {
   }
   async getPayment(ref: string) {
     const { rows } = await query('SELECT status, amount FROM sandbox_payments WHERE ref=$1', [ref]);
+    return rows[0] ?? null;
+  }
+  async getByIdempotencyKey(key: string) {
+    const { rows } = await query('SELECT ref, status, amount FROM sandbox_payments WHERE idempotency_key=$1', [key]);
     return rows[0] ?? null;
   }
   async setStatus(ref: string, status: 'succeeded' | 'failed') {

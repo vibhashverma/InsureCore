@@ -1,0 +1,27 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/security.test.ts
+# run at: 2026-12-01T19:13:08.308Z   exit code: 0   duration: 15.0s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/security.test.ts > document authorization (resource-level) > owner, own agent and ASSIGNED officer can download; everyone else gets 404 and the denial is logged 1600ms
+ ✓ test/security.test.ts > document authorization (resource-level) > document URLs are not guessable and storage keys are never exposed
+ ✓ test/security.test.ts > document authorization (resource-level) > unsafe uploads are rejected: type, size, magic bytes, encoding; filename is sanitised; others cannot attach to my claim
+ ✓ test/security.test.ts > document authorization (resource-level) > documents cannot be added once a claim is decided (CLAIM_LOCKED)
+ ✓ test/security.test.ts > document authorization (resource-level) > re-uploading identical content is idempotent; new content for same kind creates version 2
+ ✓ test/security.test.ts > role-based and record-level access > cross-user policy and claim access returns 404 for other policyholders
+ ✓ test/security.test.ts > role-based and record-level access > agent can act only for assigned customers 329ms
+ ✓ test/security.test.ts > role-based and record-level access > underwriter has no access to claims; claims officer none to quotes/underwriting; finance cannot assess or decide
+ ✓ test/security.test.ts > role-based and record-level access > sensitive fields: finance and admin never see claim narrative; admin cannot decide claims or read documents 423ms
+ ✓ test/security.test.ts > role-based and record-level access > settlement manipulation is blocked: policyholder/agent/officer cannot approve or pay; unapproved cannot be paid; key required 372ms
+ ✓ test/security.test.ts > role-based and record-level access > administrator privilege boundary: manages users/products/audit, but cannot touch claims decisions; non-admins cannot manage users
+ ✓ test/security.test.ts > role-based and record-level access > audit trail is written for approvals with actor and request id
+ ✓ test/security.test.ts > role-based and record-level access > SQL-injection style input is treated as data
+ ✓ test/security.test.ts > role-based and record-level access > logs redact secrets and personal data
+ ✓ test/security.test.ts > role-based and record-level access > policy is required for claims: an agent cannot raise claims on a policy outside their book
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  00:42:57
+   Duration  10.62s (transform 610ms, setup 0ms, collect 1.93s, tests 5.33s, environment 1ms, prepare 241ms)
+

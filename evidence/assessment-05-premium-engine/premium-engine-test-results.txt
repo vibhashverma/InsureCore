@@ -1,0 +1,42 @@
+# command: (cd apps/premium-service) c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe -m pytest -v -s
+# run at: 2026-12-01T19:16:30.585Z   exit code: 0   duration: 4.5s
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: c:\Users\hp\Desktop\InsureCore\apps\premium-service
+plugins: anyio-4.16.0, platformdirs-4.14.9
+collecting ... collected 23 items
+
+tests/test_benchmark.py::test_correctness_and_perf_benchmark BENCHMARK premium_calc n=20000 total=0.378s per_call=18.9us
+PASSED
+tests/test_engine.py::test_known_premium_exact_decimal PASSED
+tests/test_engine.py::test_rule_versions_differ_and_are_pinned PASSED
+tests/test_engine.py::test_unknown_rule_version_422 PASSED
+tests/test_engine.py::test_penny_rounding_is_half_up_decimal PASSED
+tests/test_engine.py::test_age_boundary_on_term_start[2008-06-11-ineligible] PASSED
+tests/test_engine.py::test_age_boundary_on_term_start[2008-06-10-eligible] PASSED
+tests/test_engine.py::test_age_boundary_on_term_start[1950-06-10-ineligible] PASSED
+tests/test_engine.py::test_age_boundary_on_term_start[1950-06-11-eligible] PASSED
+tests/test_engine.py::test_start_in_past_and_too_far PASSED
+tests/test_engine.py::test_referral_rules PASSED
+tests/test_engine.py::test_min_premium_applies PASSED
+tests/test_engine.py::test_validation_errors PASSED
+tests/test_engine.py::test_claim_payable_and_limit_cap PASSED
+tests/test_engine.py::test_policy_expiry_boundary[2025-12-31-False] PASSED
+tests/test_engine.py::test_policy_expiry_boundary[2026-01-01-True] PASSED
+tests/test_engine.py::test_policy_expiry_boundary[2026-12-31-True] PASSED
+tests/test_engine.py::test_policy_expiry_boundary[2027-01-01-False] PASSED
+tests/test_engine.py::test_exclusion_and_inactive_policy PASSED
+tests/test_engine.py::test_health_and_rules PASSED
+tests/test_engine.py::test_business_date_is_utc_not_server_local PASSED
+tests/test_rules_immutable.py::test_published_rule_versions_are_immutable PASSED
+tests/test_rules_immutable.py::test_every_version_is_locked PASSED
+
+============================== warnings summary ===============================
+..\..\.venv\Lib\site-packages\fastapi\testclient.py:1
+  c:\Users\hp\Desktop\InsureCore\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 23 passed, 1 warning in 2.18s ========================

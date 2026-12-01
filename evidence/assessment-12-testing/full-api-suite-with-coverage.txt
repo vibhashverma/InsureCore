@@ -1,0 +1,102 @@
+# command: (cd apps/insurance-api) npx vitest run --coverage
+# run at: 2026-12-01T19:16:26.121Z   exit code: 0   duration: 59.6s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+      Coverage enabled with v8
+
+ ✓ test/claims.test.ts (16 tests) 6702ms
+   ✓ claims workflow: happy path end-to-end > quote -> policy -> claim -> evidence -> assess -> approve -> settle -> pay -> reconcile -> Closed 1476ms
+   ✓ completeness, duplicates, idempotency > assessment is refused while evidence is missing 318ms
+   ✓ state machine: invalid transitions are blocked > cannot skip steps (decide before assessment) and cannot act on a claim that is not yours 324ms
+   ✓ eligibility: effective dates, coverage limits, exclusions > coverage boundary: payout is capped at the coverage limit; deductible applied 441ms
+   ✓ eligibility: effective dates, coverage limits, exclusions > aggregate limit: a second claim cannot pay beyond the remaining limit 336ms
+   ✓ appeals > policyholder appeals; the original decider cannot review it; a different officer approves -> settlement opens once 476ms
+   ✓ appeals > appeal rejected -> claim can be closed; appeal outside the window is refused 436ms
+ ✓ test/capstone.test.ts (13 tests) 7637ms
+   ✓ capstone: no double approval > two concurrent approval requests (different keys) -> exactly one approval, one settlement, one Approved event 1041ms
+   ✓ capstone: no double approval > concurrent approve vs reject -> one wins, the other gets 409 CLAIM_ALREADY_DECIDED; state is consistent 342ms
+   ✓ capstone: no double approval > repeating an approval later is a no-op replay; flipping it afterwards is refused 308ms
+   ✓ capstone: no double payment > duplicate payout request with the SAME Idempotency-Key (sequential + concurrent) -> one attempt, one provider payment 579ms
+   ✓ capstone: no double payment > concurrent payout requests with DIFFERENT keys -> one in flight, others 409 PAYMENT_IN_PROGRESS 354ms
+   ✓ capstone: no double payment > database invariant: two active payment attempts for one settlement are impossible 305ms
+   ✓ capstone: no double payment > retry after provider TIMEOUT with the same key is safe: outcome unknown -> no second payment, claim not closed 1868ms
+   ✓ capstone: no double payment > process restart mid-payment: intent is durable; a fresh request with the same key resumes, and a lost webhook is recoverable via sync-provider 1095ms
+   ✓ capstone: no double payment > duplicate payment callback (same event twice, and a re-keyed redelivery) -> paid exactly once 324ms
+ ✓ test/quotes-policies.test.ts (15 tests) 3405ms
+   ✓ quotes > fails safe (503, no internals) when the premium service is unreachable 631ms
+   ✓ quotes > HEALTH product is referred to underwriting; decision -> accept -> issue; decision is idempotent 342ms
+   ✓ quotes > record-level access: other holders get 404; agent scope enforced 716ms
+ ✓ test/security.test.ts (15 tests) 5466ms
+   ✓ document authorization (resource-level) > owner, own agent and ASSIGNED officer can download; everyone else gets 404 and the denial is logged 1839ms
+   ✓ role-based and record-level access > cross-user policy and claim access returns 404 for other policyholders 362ms
+   ✓ role-based and record-level access > agent can act only for assigned customers 403ms
+   ✓ role-based and record-level access > sensitive fields: finance and admin never see claim narrative; admin cannot decide claims or read documents 403ms
+   ✓ role-based and record-level access > settlement manipulation is blocked: policyholder/agent/officer cannot approve or pay; unapproved cannot be paid; key required 520ms
+ ✓ test/integrations.test.ts (11 tests) 2539ms
+   ✓ webhook signature verification > rejects a validly-signed but malformed event (400) and an amount mismatch (409, nothing applied) 1223ms
+ ✓ test/incidents.test.ts (10 tests) 7663ms
+   ✓ INC-3 missing evidence: approval must not proceed when evidence became incomplete after assessment > approving after a document was rejected by post-processing is refused 973ms
+   ✓ INC-4 unauthorized document access: listing must authorize EVERY target > claimId + policyId together cannot be used to read another customer's policy document metadata 433ms
+   ✓ INC-5 failed claim workflow: money moved but the provider ack was lost > a webhook for an attempt that never got a provider_ref is still matched by idempotency key; claim reaches Reconciliation Pending 2220ms
+   ✓ INC-5 failed claim workflow: money moved but the provider ack was lost > sync-provider also recovers an un-acked attempt (no webhook at all) 1992ms
+   ✓ INC-2 incorrect premium: stored premiums must be reproducible under the pinned rule version > the premium audit detects a policy whose stored premium no longer matches its pinned rules 782ms
+   ✓ INC-2 incorrect premium: stored premiums must be reproducible under the pinned rule version > wrong rule version applied to a renewal-style repricing yields a different premium that the audit exposes 673ms
+ ✓ test/auth.test.ts (10 tests) 2620ms
+   ✓ authentication > locks the account after repeated failures 766ms
+   ✓ authentication > deactivating a user revokes their sessions at once (admin) 418ms
+
+ Test Files  7 passed (7)
+      Tests  90 passed (90)
+   Start at  00:45:30
+   Duration  53.48s (transform 850ms, setup 0ms, collect 9.82s, tests 36.03s, environment 3ms, prepare 1.60s)
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 95.43% ( 1737/1820 )
+Branches     : 83.6% ( 627/750 )
+Functions    : 89.56% ( 103/115 )
+Lines        : 95.43% ( 1737/1820 )
+================================================================================
+-------------------|---------|----------|---------|---------|-----------------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s           
+-------------------|---------|----------|---------|---------|-----------------------------
+All files          |   95.43 |     83.6 |   89.56 |   95.43 |                             
+ src               |   95.78 |    84.12 |   93.33 |   95.78 |                             
+  access.ts        |     100 |      100 |     100 |     100 |                             
+  app.ts           |   82.85 |    63.63 |     100 |   82.85 | 31-36                       
+  audit.ts         |     100 |      100 |     100 |     100 |                             
+  auth.ts          |     100 |    88.23 |      90 |     100 | 25,73,75-77                 
+  config.ts        |     100 |       40 |     100 |     100 | 15-30                       
+  db.ts            |   97.91 |    63.63 |   66.66 |   97.91 | 63                          
+  errors.ts        |     100 |      100 |     100 |     100 |                             
+  handlers.ts      |   70.37 |     62.5 |      60 |   70.37 | 21-22,28-31,33-35           
+  http.ts          |   92.45 |    93.75 |     100 |   92.45 | 90-95,138-139               
+  jobs.ts          |     100 |       90 |     100 |     100 | 22,34                       
+  logger.ts        |   96.15 |       60 |     100 |   96.15 | 12                          
+  money.ts         |     100 |      100 |     100 |     100 |                             
+  notifications.ts |     100 |       75 |     100 |     100 | 9                           
+  openapi.ts       |     100 |    91.66 |     100 |     100 | 15                          
+  seed.ts          |     100 |      100 |     100 |     100 |                             
+ src/claims        |    98.3 |       75 |   57.14 |    98.3 |                             
+  service.ts       |     100 |    73.33 |      80 |     100 | 37,45,57-59                 
+  stateMachine.ts  |   97.14 |    76.47 |       0 |   97.14 | 86,90                       
+ src/domain        |   98.61 |    83.33 |      80 |   98.61 |                             
+  premiumAudit.ts  |     100 |    71.42 |     100 |     100 | 24                          
+  pricing.ts       |   97.77 |    88.23 |   66.66 |   97.77 | 37                          
+ src/integrations  |    98.9 |    88.88 |     100 |    98.9 |                             
+  payments.ts      |     100 |       95 |     100 |     100 | 35                          
+  premiumClient.ts |   96.66 |       75 |     100 |   96.66 | 27                          
+  storage.ts       |     100 |      100 |     100 |     100 |                             
+ src/routes        |   94.32 |    83.58 |   86.66 |   94.32 |                             
+  admin.ts         |      76 |    77.27 |      50 |      76 | 32,50,91-99,112-114,120-129 
+  auth.ts          |     100 |    85.71 |     100 |     100 | 34                          
+  catalog.ts       |   84.31 |      100 |     100 |   84.31 | 27-29,53-57                 
+  claims.ts        |   99.55 |    87.14 |     100 |   99.55 | 156                         
+  documents.ts     |     100 |    89.39 |   66.66 |     100 | 26,33-38,56,63,74           
+  identity.ts      |     100 |      100 |   66.66 |     100 |                             
+  policies.ts      |   90.84 |    76.19 |     100 |   90.84 | 27-32,88,149-153,171-172    
+  quotes.ts        |   99.09 |     75.8 |     100 |   99.09 | 42                          
+  settlements.ts   |   96.35 |       84 |   85.71 |   96.35 | 32-37,51-52                 
+-------------------|---------|----------|---------|---------|-----------------------------

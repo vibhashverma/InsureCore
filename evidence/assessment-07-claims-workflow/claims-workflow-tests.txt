@@ -1,0 +1,41 @@
+# command: (cd apps/insurance-api) npx vitest run --reporter=verbose test/claims.test.ts test/capstone.test.ts
+# run at: 2026-12-01T19:13:48.601Z   exit code: 0   duration: 24.5s
+
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/InsureCore/apps/insurance-api
+
+ ✓ test/claims.test.ts > claims workflow: happy path end-to-end > quote -> policy -> claim -> evidence -> assess -> approve -> settle -> pay -> reconcile -> Closed 1369ms
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > submit with missing evidence -> Incomplete; uploading the rest auto-advances to Pending Assignment 325ms
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > assessment is refused while evidence is missing 343ms
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > duplicate claim (same policy/coverage/cause/loss date) is rejected; Idempotency-Key replays the original
+ ✓ test/claims.test.ts > completeness, duplicates, idempotency > validation: future loss date, bad amount, unknown policy
+ ✓ test/claims.test.ts > state machine: invalid transitions are blocked > cannot skip steps (decide before assessment) and cannot act on a claim that is not yours
+ ✓ test/claims.test.ts > state machine: invalid transitions are blocked > assign / start-review replays are idempotent (no duplicate events)
+ ✓ test/claims.test.ts > state machine: invalid transitions are blocked > claim_events and audit_logs are append-only at the database level
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > policy expiry boundary: coverage window is [effective, expiration) — loss ON the expiration date is NOT covered
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > loss before the effective date is not eligible; effective date itself is
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > coverage boundary: payout is capped at the coverage limit; deductible applied 419ms
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > exclusions: an excluded cause cannot be approved
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > cancelled policy: loss before cancellation still covered, loss after is not
+ ✓ test/claims.test.ts > eligibility: effective dates, coverage limits, exclusions > aggregate limit: a second claim cannot pay beyond the remaining limit
+ ✓ test/claims.test.ts > appeals > policyholder appeals; the original decider cannot review it; a different officer approves -> settlement opens once 338ms
+ ✓ test/claims.test.ts > appeals > appeal rejected -> claim can be closed; appeal outside the window is refused 423ms
+ ✓ test/capstone.test.ts > capstone: no double approval > two concurrent approval requests (different keys) -> exactly one approval, one settlement, one Approved event 963ms
+ ✓ test/capstone.test.ts > capstone: no double approval > concurrent approve vs reject -> one wins, the other gets 409 CLAIM_ALREADY_DECIDED; state is consistent
+ ✓ test/capstone.test.ts > capstone: no double approval > repeating an approval later is a no-op replay; flipping it afterwards is refused 347ms
+ ✓ test/capstone.test.ts > capstone: no double approval > database invariant: a second settlement row for the same claim is impossible
+ ✓ test/capstone.test.ts > capstone: no double payment > duplicate payout request with the SAME Idempotency-Key (sequential + concurrent) -> one attempt, one provider payment 544ms
+ ✓ test/capstone.test.ts > capstone: no double payment > concurrent payout requests with DIFFERENT keys -> one in flight, others 409 PAYMENT_IN_PROGRESS
+ ✓ test/capstone.test.ts > capstone: no double payment > database invariant: two active payment attempts for one settlement are impossible
+ ✓ test/capstone.test.ts > capstone: no double payment > retry after provider TIMEOUT with the same key is safe: outcome unknown -> no second payment, claim not closed 1897ms
+ ✓ test/capstone.test.ts > capstone: no double payment > process restart mid-payment: intent is durable; a fresh request with the same key resumes, and a lost webhook is recoverable via sync-provider 1008ms
+ ✓ test/capstone.test.ts > capstone: no double payment > duplicate payment callback (same event twice, and a re-keyed redelivery) -> paid exactly once
+ ✓ test/capstone.test.ts > capstone: no double payment > failed settlement: a declined payment does NOT close the claim; a retry with a new key succeeds; the old key is not reusable
+ ✓ test/capstone.test.ts > capstone: no double payment > provider-reported failure webhook -> Payment Failed; a late "succeeded" for the failed attempt is flagged as an anomaly, never applied silently
+ ✓ test/capstone.test.ts > capstone: no double payment > reconciliation refuses when provider state or amount disagrees with our records
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  00:43:27
+   Duration  20.77s (transform 643ms, setup 0ms, collect 3.28s, tests 13.45s, environment 1ms, prepare 595ms)
+

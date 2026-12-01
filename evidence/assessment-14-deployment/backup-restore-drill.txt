@@ -1,0 +1,9 @@
+# command: (cd .) node scripts/backup-restore.mjs drill
+# run at: 2026-12-01T19:17:47.332Z   exit code: 0   duration: 7.1s
+
+BACKUP   ok  tables=32 rows=1632 bytes=74315 sha256=a330cef2df870f68… (AES-256-GCM, gzip)
+ENCRYPT  ok  plaintext marker not found in backup file
+TAMPER   ok  tampered backup rejected before any restore
+RESTORE  ok  row counts match for 32 tables
+VERIFY   {"claimsWithDuplicateSettlement":0,"paidSettlementsWithoutSuccessfulAttempt":0,"claimsWithoutTimeline":0,"orphanPolicies":0,"auditRows":380,"auditImmutableAfterRestore":true}
+RTO(measured, local, 32 tables) = 6.8s   RESULT PASS

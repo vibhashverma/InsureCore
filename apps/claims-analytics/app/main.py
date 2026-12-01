@@ -2,9 +2,9 @@ import logging
 import random
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
@@ -13,8 +13,11 @@ from pydantic import BaseModel, Field
 from .analytics import analyze
 
 log = logging.getLogger("analytics")
-app = FastAPI(title="InsureCore Claims Analytics", version="1.0.0",
-              description="Informational claims analytics on SYNTHETIC data. Never makes claim or underwriting decisions.")
+app = FastAPI(
+    title="InsureCore Claims Analytics",
+    version="1.0.0",
+    description="Informational claims analytics on SYNTHETIC data. Never makes claim or underwriting decisions.",
+)
 
 
 class ClaimFact(BaseModel):
@@ -23,13 +26,13 @@ class ClaimFact(BaseModel):
     region: str = Field(min_length=1, max_length=20)
     cause: str = Field(min_length=1, max_length=40)
     amount_claimed: D = Field(gt=0, max_digits=14, decimal_places=2)
-    approved_amount: Optional[D] = Field(default=None, ge=0, max_digits=14, decimal_places=2)
+    approved_amount: D | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
     status: str = Field(min_length=1, max_length=40)
-    decision: Optional[Literal["approved", "rejected"]] = None
+    decision: Literal["approved", "rejected"] | None = None
     submitted_at: datetime
     updated_at: datetime
-    decided_at: Optional[datetime] = None
-    paid_at: Optional[datetime] = None
+    decided_at: datetime | None = None
+    paid_at: datetime | None = None
 
 
 class AnalyzeRequest(BaseModel):
@@ -43,7 +46,13 @@ async def req_id(request: Request, call_next):
     t = time.perf_counter()
     resp = await call_next(request)
     resp.headers["x-request-id"] = rid
-    log.info('{"msg":"request","rid":"%s","path":"%s","status":%d,"ms":%.1f}', rid, request.url.path, resp.status_code, (time.perf_counter() - t) * 1000)
+    log.info(
+        '{"msg":"request","rid":"%s","path":"%s","status":%d,"ms":%.1f}',
+        rid,
+        request.url.path,
+        resp.status_code,
+        (time.perf_counter() - t) * 1000,
+    )
     return resp
 
 
@@ -68,15 +77,24 @@ def post_analyze(req: AnalyzeRequest):
     return analyze(req.claims, anomaly_threshold=req.anomaly_threshold)
 
 
-PRODUCTS = {"AUTO-STD": (D("3500"), D("900")), "HOME-PLUS": (D("12000"), D("4000")), "TRAVEL-LITE": (D("900"), D("300")), "HEALTH-BASIC": (D("8000"), D("2500"))}
+PRODUCTS = {
+    "AUTO-STD": (D("3500"), D("900")),
+    "HOME-PLUS": (D("12000"), D("4000")),
+    "TRAVEL-LITE": (D("900"), D("300")),
+    "HEALTH-BASIC": (D("8000"), D("2500")),
+}
 REGIONS = ["NORTH", "SOUTH", "EAST", "WEST", "COASTAL"]
-CAUSES = {"AUTO-STD": ["COLLISION", "THEFT", "FIRE"], "HOME-PLUS": ["FIRE", "WATER_DAMAGE", "BURGLARY"],
-          "TRAVEL-LITE": ["TRIP_CANCEL", "BAGGAGE_LOSS"], "HEALTH-BASIC": ["HOSPITALIZATION"]}
+CAUSES = {
+    "AUTO-STD": ["COLLISION", "THEFT", "FIRE"],
+    "HOME-PLUS": ["FIRE", "WATER_DAMAGE", "BURGLARY"],
+    "TRAVEL-LITE": ["TRIP_CANCEL", "BAGGAGE_LOSS"],
+    "HEALTH-BASIC": ["HOSPITALIZATION"],
+}
 
 
 def synthetic_claims(n: int, seed: int):
     rnd = random.Random(seed)
-    base = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    base = datetime(2026, 1, 1, tzinfo=UTC)
     out = []
     for i in range(n):
         prod = rnd.choice(list(PRODUCTS))
@@ -88,10 +106,31 @@ def synthetic_claims(n: int, seed: int):
         decided = sub + timedelta(hours=rnd.randint(4, 240)) if rnd.random() < 0.8 else None
         decision = ("approved" if rnd.random() < 0.7 else "rejected") if decided else None
         paid = decided + timedelta(hours=rnd.randint(2, 96)) if decision == "approved" and rnd.random() < 0.85 else None
-        status = "Closed" if paid else ("Rejected" if decision == "rejected" else ("Settlement Pending" if decision else rnd.choice(["Pending Assignment", "Under Review", "Awaiting Evidence"])))
-        out.append(ClaimFact(claim_ref=f"syn-{seed}-{i}", product=prod, region=rnd.choice(REGIONS), cause=rnd.choice(CAUSES[prod]),
-                             amount_claimed=amt.quantize(D("0.01")), approved_amount=(amt * D("0.9")).quantize(D("0.01")) if decision == "approved" else None,
-                             status=status, decision=decision, submitted_at=sub, updated_at=paid or decided or sub, decided_at=decided, paid_at=paid))
+        status = (
+            "Closed"
+            if paid
+            else (
+                "Rejected"
+                if decision == "rejected"
+                else ("Settlement Pending" if decision else rnd.choice(["Pending Assignment", "Under Review", "Awaiting Evidence"]))
+            )
+        )
+        out.append(
+            ClaimFact(
+                claim_ref=f"syn-{seed}-{i}",
+                product=prod,
+                region=rnd.choice(REGIONS),
+                cause=rnd.choice(CAUSES[prod]),
+                amount_claimed=amt.quantize(D("0.01")),
+                approved_amount=(amt * D("0.9")).quantize(D("0.01")) if decision == "approved" else None,
+                status=status,
+                decision=decision,
+                submitted_at=sub,
+                updated_at=paid or decided or sub,
+                decided_at=decided,
+                paid_at=paid,
+            )
+        )
     return out
 
 
@@ -99,4 +138,4 @@ def synthetic_claims(n: int, seed: int):
 def synthetic(n: int = Query(500, ge=1, le=20000), seed: int = Query(42)):
     """Deterministic synthetic dataset + its analysis (demo / benchmark)."""
     claims = synthetic_claims(n, seed)
-    return {"synthetic": True, "analysis": analyze(claims, now=datetime(2026, 12, 1, tzinfo=timezone.utc))}
+    return {"synthetic": True, "analysis": analyze(claims, now=datetime(2026, 12, 1, tzinfo=UTC))}

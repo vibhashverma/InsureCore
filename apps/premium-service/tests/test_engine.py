@@ -1,18 +1,25 @@
-import pytest
+from datetime import UTC
 from decimal import Decimal as D
-from fastapi.testclient import TestClient
 
+import pytest
 from app import engine, rules
 from app.main import app
+from fastapi.testclient import TestClient
 
 c = TestClient(app)
 COV = [{"code": "COLL", "limit": "50000.00", "deductible": "500.00", "rate": "0.02000"}]
 
 
 def body(**kw):
-    b = {"rule_version": "2026.1", "evaluation_date": "2026-06-01", "base_premium": "200.00", "coverages": COV,
-         "applicant": {"date_of_birth": "1990-05-05", "region": "north", "prior_claims": 0},
-         "term_start": "2026-06-10", "term_end": "2027-06-10"}
+    b = {
+        "rule_version": "2026.1",
+        "evaluation_date": "2026-06-01",
+        "base_premium": "200.00",
+        "coverages": COV,
+        "applicant": {"date_of_birth": "1990-05-05", "region": "north", "prior_claims": 0},
+        "term_start": "2026-06-10",
+        "term_end": "2027-06-10",
+    }
     b.update(kw)
     return b
 
@@ -41,8 +48,9 @@ def test_penny_rounding_is_half_up_decimal():
     assert engine.q(D("0.125")) == D("0.13") and engine.q(D("0.124")) == D("0.12")
 
 
-@pytest.mark.parametrize("dob,status", [("2008-06-11", "ineligible"), ("2008-06-10", "eligible"),
-                                        ("1950-06-10", "ineligible"), ("1950-06-11", "eligible")])
+@pytest.mark.parametrize(
+    "dob,status", [("2008-06-11", "ineligible"), ("2008-06-10", "eligible"), ("1950-06-10", "ineligible"), ("1950-06-11", "eligible")]
+)
 def test_age_boundary_on_term_start(dob, status):
     r = c.post("/v1/quote", json=body(applicant={"date_of_birth": dob, "region": "north"})).json()
     assert r["eligibility"]["status"] == status  # 18th birthday ON term_start is eligible
@@ -64,8 +72,12 @@ def test_referral_rules():
 
 
 def test_min_premium_applies():
-    r = c.post("/v1/quote", json=body(base_premium="0.00", term_end="2026-06-11",
-              coverages=[{"code": "X", "limit": "1000.00", "deductible": "0", "rate": "0.00100"}])).json()
+    r = c.post(
+        "/v1/quote",
+        json=body(
+            base_premium="0.00", term_end="2026-06-11", coverages=[{"code": "X", "limit": "1000.00", "deductible": "0", "rate": "0.00100"}]
+        ),
+    ).json()
     assert r["premium"]["premium"] == "30.00"
 
 
@@ -75,8 +87,16 @@ def test_validation_errors():
     assert c.post("/v1/quote", json=body(coverages=bad)).status_code == 422
 
 
-CL = dict(rule_version="2026.1", limit="10000.00", deductible="250.00", amount_claimed="3000.00",
-          effective_date="2026-01-01", expiration_date="2027-01-01", loss_date="2026-06-01", cause_code="COLLISION")
+CL = dict(
+    rule_version="2026.1",
+    limit="10000.00",
+    deductible="250.00",
+    amount_claimed="3000.00",
+    effective_date="2026-01-01",
+    expiration_date="2027-01-01",
+    loss_date="2026-06-01",
+    cause_code="COLLISION",
+)
 
 
 def test_claim_payable_and_limit_cap():
@@ -102,3 +122,18 @@ def test_health_and_rules():
     assert c.get("/health").json()["status"] == "ok"
     assert {r["version"] for r in c.get("/v1/rules").json()} == set(rules.RULES)
     assert c.get("/v1/rules/nope").status_code == 422
+
+
+def test_business_date_is_utc_not_server_local():
+    """INC-6 regression: 'today' must be the UTC date so it agrees with the browser, API and DB session."""
+    from datetime import datetime
+
+    from app.main import business_today
+
+    assert business_today() == datetime.now(UTC).date()
+    today = business_today().isoformat()
+    from datetime import timedelta
+
+    end = (business_today() + timedelta(days=365)).isoformat()
+    r = c.post("/v1/quote", json=body(evaluation_date=None, term_start=today, term_end=end)).json()
+    assert r["eligibility"]["status"] == "eligible", r  # starting 'today' (UTC) is never 'in the past'

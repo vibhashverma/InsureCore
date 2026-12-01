@@ -1,0 +1,30 @@
+# command: (cd apps/claims-analytics) c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe -m pytest -v -s
+# run at: 2026-12-01T19:16:36.867Z   exit code: 0   duration: 3.6s
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- c:\Users\hp\Desktop\InsureCore\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: c:\Users\hp\Desktop\InsureCore\apps\claims-analytics
+plugins: anyio-4.16.0, platformdirs-4.14.9
+collecting ... collected 11 items
+
+tests/test_analytics.py::test_volumes_totals_and_processing_times_are_exact PASSED
+tests/test_analytics.py::test_informational_only_no_decisions PASSED
+tests/test_analytics.py::test_outlier_detected_and_flagged_for_human_review PASSED
+tests/test_analytics.py::test_bottlenecks_rank_open_states_by_volume PASSED
+tests/test_analytics.py::test_risk_report_per_product PASSED
+tests/test_analytics.py::test_empty_input_is_valid PASSED
+tests/test_analytics.py::test_validation_rejects_bad_input PASSED
+tests/test_analytics.py::test_negative_durations_are_ignored_not_crashed PASSED
+tests/test_analytics.py::test_mad_zscore_edge_cases PASSED
+tests/test_analytics.py::test_synthetic_is_deterministic_and_benchmarked BENCHMARK analyze n=10000 total=0.149s anomalies=50
+PASSED
+tests/test_analytics.py::test_health PASSED
+
+============================== warnings summary ===============================
+..\..\.venv\Lib\site-packages\fastapi\testclient.py:1
+  c:\Users\hp\Desktop\InsureCore\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 11 passed, 1 warning in 2.00s ========================
