@@ -30,7 +30,7 @@ export function buildOpenApi() {
   return {
     openapi: '3.1.0',
     info: { title: 'InsureCore API', version: '1.0.0', description: 'Insurance policy, underwriting and claims platform. Synthetic data only. Errors: { error: { code, message, details?, requestId } }. Money = decimal strings.' },
-    servers: [{ url: 'http://localhost:4000' }],
+    servers: [{ url: 'http://localhost:4100' }],
     paths,
     components: {
       securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, internalToken: { type: 'apiKey', in: 'header', name: 'x-internal-token' } },

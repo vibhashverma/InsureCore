@@ -12,3 +12,4 @@ storage/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+.run/
