@@ -1,0 +1,14 @@
+.pgdata/
+node_modules/
+.env
+.next/
+__pycache__/
+.venv/
+dist/
+storage/
+*.log
+.test-storage/
+.pg.log
+coverage/
+*.tsbuildinfo
+next-env.d.ts

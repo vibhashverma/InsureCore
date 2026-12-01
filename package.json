@@ -1,0 +1,4 @@
+{ "name": "insurecore", "private": true, "version": "0.1.0",
+  "workspaces": ["apps/insurance-api","apps/web","apps/workers"],
+  "scripts": {"db:start":"node scripts/db-embedded.mjs","test":"npm -w apps/insurance-api test"},
+  "devDependencies": {"embedded-postgres":"latest"} }
