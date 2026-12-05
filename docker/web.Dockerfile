@@ -8,7 +8,8 @@ COPY apps/workers/package.json apps/workers/
 RUN npm ci --workspace @insurecore/web --include-workspace-root=false
 COPY apps/web ./apps/web
 ARG API_INTERNAL_URL=http://api:4100
-ENV API_INTERNAL_URL=${API_INTERNAL_URL} NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true
+ENV API_INTERNAL_URL=${API_INTERNAL_URL} NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=${NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS} NEXT_TELEMETRY_DISABLED=1
 RUN npm run build --workspace @insurecore/web
 
 FROM node:22-alpine

@@ -25,6 +25,6 @@ export default function Login() {
       <Field label="Email" error={errors.email}>{(p) => <Input {...p} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
       <Field label="Password" error={errors.password}>{(p) => <Input {...p} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
       <ErrorBanner error={err} /><Button type="submit" loading={busy} className="w-full">Sign in</Button></form></Card>
-    <Card title="Demo accounts (synthetic)"><p className="mb-2 text-xs text-slate-500">Password for all demo users: <code>Demo#Pass2026</code></p>
-      <ul className="grid grid-cols-2 gap-2 text-xs">{DEMO.map(([r, e]) => <li key={e}><button type="button" className="w-full rounded border border-slate-200 px-2 py-1 text-left hover:bg-brand-50" onClick={() => { setEmail(e); setPassword('Demo#Pass2026'); }}><strong>{r}</strong><br />{e}</button></li>)}</ul></Card></main>;
+    {process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS !== 'false' && <Card title="Demo accounts (synthetic)"><p className="mb-2 text-xs text-slate-500">Password for all demo users: <code>Demo#Pass2026</code></p>
+      <ul className="grid grid-cols-2 gap-2 text-xs">{DEMO.map(([r, e]) => <li key={e}><button type="button" className="w-full rounded border border-slate-200 px-2 py-1 text-left hover:bg-brand-50" onClick={() => { setEmail(e); setPassword('Demo#Pass2026'); }}><strong>{r}</strong><br />{e}</button></li>)}</ul></Card>}</main>;
 }

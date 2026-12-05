@@ -14,6 +14,7 @@ x-node-env: &node-env
   SANDBOX_ENABLED: ${SANDBOX_ENABLED:-false}
   CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3100}
   AUTO_MIGRATE: "false"
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-}   # only read by the seed command
 
 services:
   postgres:
@@ -76,10 +77,10 @@ services:
     restart: unless-stopped
 
   web:
-    build: { context: ., dockerfile: docker/web.Dockerfile, args: { API_INTERNAL_URL: "http://api:4100" } }
+    build: { context: ., dockerfile: docker/web.Dockerfile, args: { API_INTERNAL_URL: "http://api:4100", NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS: "${SHOW_DEMO_ACCOUNTS:-true}" } }
     depends_on: { api: { condition: service_healthy } }
     networks: [frontend]
-    ports: ["3100:3100"]
+    ports: ["127.0.0.1:3100:3100"]               # host-local only; public traffic goes through the HTTPS proxy
     restart: unless-stopped
 
   proxy:                           # HTTPS reverse proxy (Caddy obtains certificates automatically for a real DOMAIN)

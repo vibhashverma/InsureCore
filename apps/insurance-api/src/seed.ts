@@ -2,9 +2,11 @@ import { hashPassword } from './auth';
 import { pool, query } from './db';
 
 /** Synthetic demo data only. Passwords are documented demo credentials (never real). Idempotent. */
-export const DEMO_PASSWORD = 'Demo#Pass2026';
+export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'Demo#Pass2026';
 
 export async function seed() {
+  // The documented default password is for local development only; a reachable deployment must supply its own.
+  if (process.env.NODE_ENV === 'production' && !process.env.DEMO_PASSWORD) throw new Error('DEMO_PASSWORD must be set to seed a production environment');
   const hash = await hashPassword(DEMO_PASSWORD);
   const mk = async (email: string, name: string, role: string, region?: string, agentId?: string) => {
     const r = await query(`INSERT INTO users(email, password_hash, full_name, role, region, agent_id) VALUES ($1,$2,$3,$4,$5,$6)
