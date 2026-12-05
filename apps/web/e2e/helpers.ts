@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
-export const PASSWORD = 'Demo#Pass2026';
-const EVIDENCE = path.resolve(__dirname, '../../../evidence');
+export const PASSWORD = process.env.E2E_PASSWORD || 'Demo#Pass2026';
+const EVIDENCE = process.env.E2E_EVIDENCE_DIR ?? path.resolve(__dirname, '../../../evidence');
 
 /** Saves a REAL screenshot of the running app into the evidence folder (no mock-ups). */
 export async function shot(page: Page, folder: string, name: string, fullPage = true) {

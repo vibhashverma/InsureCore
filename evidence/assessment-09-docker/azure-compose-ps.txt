@@ -1,0 +1,18 @@
+# docker compose ps on the Azure VM (first-ever run of the Compose stack)  2026-12-06T04:40:09+05:30
+Enable succeeded: 
+[stdout]
+SERVICE     STATUS                    PORTS
+analytics   Up 12 minutes (healthy)   8712/tcp
+api         Up 11 minutes (healthy)   
+postgres    Up 12 minutes (healthy)   5432/tcp
+premium     Up 12 minutes (healthy)   8711/tcp
+proxy       Up 11 minutes             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+web         Up 11 minutes (healthy)   127.0.0.1:3100->3100/tcp
+worker      Up 11 minutes (healthy)   
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+uid=100(app) gid=101(app) groups=101(app)
+uid=100(app) gid=101(app) groups=101(app)
+
+[stderr]
+

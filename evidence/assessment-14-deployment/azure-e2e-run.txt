@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ok  1 e2e\journey.spec.ts:8:3 › InsureCore end-to-end journey › public: catalog, comparison and anonymous estimate (3.0s)
+  ok  2 e2e\journey.spec.ts:29:3 › InsureCore end-to-end journey › form validation is visible, accessible and keyboard friendly (2.6s)
+  ok  3 e2e\journey.spec.ts:42:3 › InsureCore end-to-end journey › policyholder: quote -> accept -> issue policy -> claim -> evidence -> submit (13.6s)
+  ok  4 e2e\journey.spec.ts:82:3 › InsureCore end-to-end journey › authorization: another policyholder cannot open this claim (server-side) (4.6s)
+  ok  5 e2e\journey.spec.ts:90:3 › InsureCore end-to-end journey › claims officer: assign -> review -> assess -> approve (8.7s)
+  ok  6 e2e\journey.spec.ts:110:3 › InsureCore end-to-end journey › finance: approve settlement -> sandbox pay -> duplicate callback -> reconcile (8.4s)
+  ok  7 e2e\journey.spec.ts:130:3 › InsureCore end-to-end journey › policyholder sees the claim closed and a payment notification (6.5s)
+  ok  8 e2e\journey.spec.ts:147:5 › role portals render real data › agent dashboard (3.3s)
+  ok  9 e2e\journey.spec.ts:147:5 › role portals render real data › underwriter dashboard (2.5s)
+  ok 10 e2e\journey.spec.ts:147:5 › role portals render real data › admin dashboard (3.1s)
+  ok 11 e2e\journey.spec.ts:153:3 › role portals render real data › admin analytics page shows informational disclaimer (3.3s)
+  ok 12 e2e\journey.spec.ts:159:3 › role portals render real data › mobile viewport has a working menu (3.4s)
+
+  12 passed (1.1m)

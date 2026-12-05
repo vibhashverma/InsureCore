@@ -1,4 +1,6 @@
-# Deployment plan (Assessment 14) — **NOT DEPLOYED**
+# Deployment plan (Assessment 14)
+
+> **Update 2026-12-06: deployed to Azure — see [azure.md](azure.md).** The text below is the original pre-deployment plan; its status column is historical.
 
 No cloud VM, domain, or GitHub repository was available to the author, so nothing was deployed and **no HTTPS/DNS evidence exists**. This document is the plan that the artifacts (Compose, Caddyfile, workflows) implement.
 

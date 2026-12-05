@@ -1,0 +1,14 @@
+Enable succeeded: 
+[stdout]
+CRON ok  nightly 20:30 UTC
+BACKUP ok 20261205T230858Z db=34365B docs=824B
+ENCRYPT ok  no plaintext marker in backup
+TAMPER ok  modified backup rejected
+NOTICE:  database "insurecore_restore" does not exist, skipping
+LIVE      users=10 policies=4 claims=3 settlements=3 documents=9 audit=82
+RESTORED  users=10 policies=4 claims=3 settlements=3 documents=9 audit=82
+VERIFY    duplicate_settlements=0 audit_immutable_after_restore=true document_files_in_backup=9
+RESULT PASS in 4s
+
+[stderr]
+

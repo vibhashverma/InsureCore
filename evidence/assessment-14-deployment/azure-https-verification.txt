@@ -1,0 +1,17 @@
+# Azure deployment verification  2026-12-06T04:29:49+05:30
+# https://insurecore-c68646.koreacentral.cloudapp.azure.com
+HTTP  -> 308 redirect https://insurecore-c68646.koreacentral.cloudapp.azure.com/login
+HTTPS /login -> 200  tls_verify=0 (0=valid)
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+products via HTTPS: ['AUTO-STD', 'HEALTH-BASIC', 'HOME-PLUS', 'TRAVEL-LITE']
+demo password panel/password in login page: not present
+{"error":{"code":"INVALID_CREDENTIALS","message":"Invalid email or password","requestId":"c671b35c-2683-4b1b-a16a-63b4a89a00ad"}}  [401] documented default password
+private demo password login -> 200
+port 22 closed/filtered
+port 3100 closed/filtered
+port 4100 closed/filtered
+port 5432 closed/filtered
+port 8711 closed/filtered

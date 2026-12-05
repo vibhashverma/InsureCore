@@ -1,6 +1,5 @@
 # InsureCore full stack.   cp .env.example .env  (edit secrets)  &&  docker compose up -d --build
-# STATUS: written to the Assessment 09 spec but NOT executed on the author's machine (Docker is not installed there).
-# The same stack was verified WITHOUT Docker (docs/deployment/local-setup-windows.md). First `docker compose up` here may need small fixes.
+# Built and run on an Azure VM (docs/deployment/azure.md). The non-Docker Windows setup is in docs/deployment/local-setup-windows.md.
 name: insurecore
 
 x-node-env: &node-env

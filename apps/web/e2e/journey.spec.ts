@@ -55,6 +55,7 @@ test.describe.serial('InsureCore end-to-end journey', () => {
     await shot(page, 'assessment-02-backend', 'policy-issued');
 
     await page.getByRole('link', { name: 'File a claim' }).click();
+    await expect(page.getByRole('heading', { name: 'Submit a claim' })).toBeVisible(); // the policy page also has a "Coverage" select
     await page.getByLabel('Coverage').selectOption({ index: 1 });
     await page.getByLabel('Cause of loss').selectOption({ label: 'Collision' });
     await page.getByLabel('Amount claimed').fill('3000.00');

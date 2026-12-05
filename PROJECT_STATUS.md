@@ -12,12 +12,12 @@ Updated 2026-12-02. Labels: **Verified** (demonstrated with real output on this 
 | 06 | FastAPI claims analytics | **Verified** | `apps/claims-analytics`, `evidence/assessment-06-analytics` |
 | 07 | Claims workflow engine | **Verified** | `apps/insurance-api/src/claims`, `evidence/assessment-07-claims-workflow` |
 | 08 | Integrations | **Mocked / sandbox** (tests verified) | `apps/insurance-api/src/integrations`, `evidence/assessment-08-integrations` |
-| 09 | Docker insurance stack | **Partial · Not verified** (Docker not installed; non-Docker stack verified) | `docker/`, `docker-compose.yml`, `docs/deployment/docker.md` |
-| 10 | Git change governance | **Partial** (config + local controls; GitHub enforcement not active) | `docs/governance`, `.github/` |
-| 11 | CI/CD | **Not verified** (workflows written, never run) | `.github/workflows` |
+| 09 | Docker insurance stack | **Verified on the Azure VM** (built and run there; Redis profile not run) | `docker/`, `docker-compose.yml`, `docs/deployment/docker.md` |
+| 10 | Git change governance | **Partial** (pushed to GitHub; branch protection and environments not applied) | `docs/governance`, `.github/` |
+| 11 | CI/CD | **Partial** (CI runs on GitHub; Trivy image scan failing; release deploy gated off) | `.github/workflows` |
 | 12 | Claims & policy testing | **Verified** | `evidence/assessment-12-testing`, `docs/testing` |
 | 13 | API documentation | **Verified** (Postman generated, not executed) | `docs/api` |
-| 14 | Deployment | **Not done** (backup/restore drill verified locally only) | `docs/deployment`, `evidence/assessment-14-deployment` |
+| 14 | Deployment | **Partial** (deployed with HTTPS and restore drill; no off-host backup, alerting or staging) | `docs/deployment/azure.md`, `evidence/assessment-14-deployment` |
 | 15 | Incident simulation | **Verified** (6 RCAs) | `docs/incidents`, `evidence/assessment-15-incidents` |
 | — | Capstone (no double approve/pay; eligibility) | **Verified** | `evidence/capstone`, `ARCHITECTURE.md §5` |
 
@@ -31,8 +31,8 @@ Updated 2026-12-02. Labels: **Verified** (demonstrated with real output on this 
 | Architecture / ER / data-flow diagrams | Mermaid in `ARCHITECTURE.md`; ER generated from schema |
 | Demo video | `videos/final-demo/InsureCore_Project_Demo.mp4` (captioned screen recording of the real app, no audio) |
 | Explanation PDF | `reports/project-explanation/InsureCore_Complete_Project_Explanation.pdf` |
-| Live HTTPS deployment | **Not done** |
-| GitHub repository / CI run evidence | **None** (local git only) |
+| Live HTTPS deployment | https://insurecore-c68646.koreacentral.cloudapp.azure.com (single VM, demo) |
+| GitHub repository / CI run evidence | https://github.com/vibhashverma/InsureCore (see Actions tab) |
 
 ## Blockers needing the learner
-GitHub repository (for CI, branch protection, tags), a cloud VM + domain (deployment, HTTPS), Docker (to verify images). See `TODO.md`.
+GitHub admin actions (branch protection, environments), review of the Trivy scan findings, off-host backup storage. See `TODO.md`.

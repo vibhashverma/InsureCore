@@ -21,12 +21,12 @@ Labels: Completed and verified · Mocked · Partially completed · Implemented b
 | 06 | Claims analytics | **Completed and verified** |
 | 07 | Claims workflow engine | **Completed and verified** |
 | 08 | Integrations | **Mocked** (sandbox/mock adapters; their contract behaviour is verified) |
-| 09 | Docker stack | **Implemented but not verified** (never built/run; non-Docker stack verified) |
+| 09 | Docker stack | **Completed and verified** on the Azure VM (Redis profile not run) |
 | 10 | Git change governance | **Partially completed** (local controls verified; GitHub enforcement not active) |
 | 11 | CI/CD | **Implemented but not verified** (never executed; local equivalents + dependency scans run) |
 | 12 | Claims & policy testing | **Completed and verified** |
 | 13 | API documentation | **Completed and verified** (Postman generated, not executed) |
-| 14 | Deployment | **Not completed** (only local encrypted backup/restore drill verified) |
+| 14 | Deployment | **Partially completed** (Azure VM, HTTPS, restricted DB, encrypted backups + restore drill; no off-host copy, alerting or staging) |
 | 15 | Incident simulation | **Completed and verified** (6 investigations) |
 | — | Capstone | **Completed and verified** |
 
@@ -53,7 +53,7 @@ INC-1 duplicate settlement (simulated) · INC-2 incorrect premium (simulated) ·
 ## 7. Build and setup
 * Build: `next build` succeeds; `tsc` clean.
 * Windows, no Docker (**verified**): `powershell -ExecutionPolicy Bypass -File scripts\start-local.ps1 -EmbeddedDb` (omit `-EmbeddedDb` if you run your own PostgreSQL). Stop: `scripts\stop-local.ps1`. Steps: [docs/deployment/local-setup-windows.md](../../docs/deployment/local-setup-windows.md).
-* Docker (**not run**): `docker compose up -d --build` — [docs/deployment/docker.md](../../docs/deployment/docker.md).
+* Docker (**run on the Azure VM**): `docker compose --profile prod up -d --build` — [docs/deployment/azure.md](../../docs/deployment/azure.md).
 
 ## 8. Access
 | Item | Value |
@@ -62,8 +62,8 @@ INC-1 duplicate settlement (simulated) · INC-2 incorrect premium (simulated) ·
 | API base / OpenAPI | http://localhost:4100/api/v1 · `/api/v1/openapi.json` |
 | Premium / analytics Swagger | http://localhost:8711/docs · http://localhost:8712/docs |
 | Demo users (password `Demo#Pass2026`) | holder@, holder2@, holder3@, agent@, agent2@, uw@, claims@, claims2@, finance@, admin@ `insurecore.test` |
-| Live/deployed URL | **none** |
-| GitHub URL | **none** (local git repository only; tag `v1.0.0`) |
+| Live/deployed URL | https://insurecore-c68646.koreacentral.cloudapp.azure.com (private demo password) |
+| GitHub URL | https://github.com/vibhashverma/InsureCore |
 
 Ports 3100/4100/8711/8712/5439 were chosen because other projects on the author's machine occupy 3000/4000/8001/8002/8101/8102.
 
@@ -84,7 +84,7 @@ Video disclosure: renewal scene uses a synthetic policy whose dates were shifted
 Real: API, DB, premium engine, analytics, worker. **Sandbox**: payment provider, email/SMS. **Mock**: object storage, identity verification. Nothing is presented as a production integration; no real payments, identities or customer data.
 
 ## 11. Known limitations
-No cloud deployment/HTTPS/DNS; no GitHub remote so no CI runs, branch protection or protected tags; Docker files never run; Redis not used; Postman collection not executed; no load test; no formal accessibility audit; security gaps in §5; only two endorsement types; no premium collection/refund accounting; coverage editor missing; video slightly under the suggested length and has no narration audio.
+Single-VM demo deployment without off-host backups, alerting or staging; branch protection and protected tags not applied; Trivy image scan failing; Redis not used; Postman collection not executed; no load test; no formal accessibility audit; security gaps in §5; only two endorsement types; no premium collection/refund accounting; coverage editor missing; video slightly under the suggested length and has no narration audio.
 
 ## 12. Deployment status and blockers
-Deployment: **not done**. Blockers requiring the learner: GitHub repository, cloud VM + domain, Docker installation — see [TODO.md](../../TODO.md). Also: replace CODEOWNERS placeholder teams; be able to explain and modify every component at the live review (AI-assisted build, learner remains responsible).
+Deployed 2026-12-06 to Azure ([details](../../docs/deployment/azure.md)); 12/12 end-to-end tests pass against the live URL. **Update note:** sections 3 (rows 10, 11), 4 and 11 were written before the repository was pushed; CI has since run on GitHub with api, Python, web, secret-scan and e2e jobs passing and the Trivy image scan failing. The demo video and explanation PDF predate the deployment. Remaining: see [TODO.md](../../TODO.md). Also: replace CODEOWNERS placeholder teams; be able to explain and modify every component at the live review (AI-assisted build, learner remains responsible).

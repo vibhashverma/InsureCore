@@ -1,6 +1,6 @@
 # Docker deployment
 
-**Status: written to the Assessment 09 spec; NOT executed.** Docker is not installed on the author's machine, so `docker compose up` has never been run and image builds have never been verified. The identical topology *was* verified without Docker ([local-setup-windows.md](local-setup-windows.md)). Expect small first-run fixes (file paths, build args).
+**Status: built and run on the Azure VM on 2026-12-06** ([azure.md](azure.md)); not run on the author's Windows machine, which has no Docker (the non-Docker setup is in [local-setup-windows.md](local-setup-windows.md)). The Redis `scale` profile has not been run.
 
 ## What is defined
 | Service | Image / Dockerfile | Health check | Notes |
