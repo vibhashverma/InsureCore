@@ -30,3 +30,6 @@ az group delete  -n insurecore-rg                    # remove everything, includ
 
 ## Not done
 Off-host backup copies, monitoring/alerting, a separate staging environment, pipeline-driven deployment (the GitHub release job stays gated off), managed database, key rotation. The backup key and backups share the VM's disk, so losing the VM loses both.
+
+## Public demo account
+`demo@insurecore.test` (policyholder only) is published in the README. Disable it with the admin account (Users page) if it is abused.

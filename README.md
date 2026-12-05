@@ -12,7 +12,17 @@ Customers get quotes, buy and manage policies, file claims with evidence, track 
 | Python services | FastAPI · Pydantic v2 · `Decimal` · pytest — **premium-service** (rating/eligibility), **claims-analytics** |
 | Data | PostgreSQL (system of record), SQL migrations, Postgres-backed job queue (Redis optional) |
 | Quality | Vitest · React Testing Library · Supertest · pytest · Playwright (real stack) |
-| Delivery | Docker/Compose (written, not run — see status), GitHub Actions, CODEOWNERS |
+| Delivery | Docker/Compose (deployed on Azure), GitHub Actions, CODEOWNERS |
+
+## Live demo
+
+**https://insurecore-c68646.koreacentral.cloudapp.azure.com** (single Azure VM; see [docs/deployment/azure.md](docs/deployment/azure.md))
+
+| Demo ID | Password | Role |
+|---|---|---|
+| `demo@insurecore.test` | `Demo-el0rhoiz-2026` | Policyholder |
+
+This account is public on purpose and has policyholder rights only: get quotes, buy policies, file claims with evidence and track them. Staff and admin logins use a private password. **Synthetic data only — do not enter real personal, medical or payment information.** The account is shared, so other visitors can see what you create with it, and five wrong passwords lock it for 15 minutes. The server may be stopped at times to save cost.
 
 Status of every assessment: **[PROJECT_STATUS.md](PROJECT_STATUS.md)** · final report: [reports/final-assessment/FINAL_PROJECT_REPORT.md](reports/final-assessment/FINAL_PROJECT_REPORT.md).
 
@@ -36,7 +46,7 @@ Using your own PostgreSQL instead: create a database/user, set `DATABASE_URL` (s
 | premium-service | http://localhost:8711/docs | Swagger UI (FastAPI) |
 | claims-analytics | http://localhost:8712/docs | |
 
-Demo users (password for all: `Demo#Pass2026`): `holder@` / `holder2@` / `holder3@`, `agent@` / `agent2@`, `uw@`, `claims@` / `claims2@`, `finance@`, `admin@` — all `@insurecore.test`.
+Local demo users (password for all: `Demo#Pass2026`): `holder@` / `holder2@` / `holder3@`, `agent@` / `agent2@`, `uw@`, `claims@` / `claims2@`, `finance@`, `admin@` — all `@insurecore.test`.
 
 ## Commands
 ```text
@@ -51,7 +61,7 @@ node scripts/gen-docs.mjs                      # ER diagram, data dictionary, Po
 ```
 Migrations: `npm run migrate -w @insurecore/insurance-api` (checksummed, forward-only). Seed: `npm run seed -w …`.
 
-## Docker (written to spec, not executed on the author's machine)
+## Docker (run on the Azure VM; not on the author's Windows machine)
 `cp .env.example .env` → set secrets → `docker compose up -d --build` (add `--profile prod` for the Caddy HTTPS proxy, `--profile scale` for Redis). See [docs/deployment/docker.md](docs/deployment/docker.md).
 
 ## Repository map
